@@ -30,9 +30,9 @@ public class PelaajaModel {
     private Renderöitävä hyökkäysTekstuuri = Assets.annaTekstuuri("hyökkäys_sprite");
     private Renderöitävä esineTekstuuri = Assets.annaTekstuuri("vakio");
     private Renderöitävä hitboxKehysTekstuuri = Assets.annaTekstuuri("entity_hitbox_kehys");
-    private Shader pelaajaShader = new Shader("shader");
-    private Shader pelaajaShaderStaattinen = new Shader("staattinen");
-    private Shader käyttöVinkkiTekstiShader = new Shader("shader");
+    private Shader pelaajaShader = Assets.annaShader("pelaaja_normaali");
+    private Shader pelaajaShaderStaattinen = Assets.annaShader("pelaaja_staattinen");
+    private Shader käyttöVinkkiTekstiShader = Assets.annaShader("pelaaja_käyttövinkit");
     private boolean peilaaX = false;
     private boolean peilaaY = false;
     private int scale = 32;

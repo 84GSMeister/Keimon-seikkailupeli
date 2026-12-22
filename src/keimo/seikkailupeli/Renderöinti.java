@@ -4,8 +4,8 @@ import keimo.TarkistettavatArvot.PelinLopetukset;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.keimoengine.ikkuna.Kamera;
-import keimo.keimoengine.ruudut.VirheRuutu;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
+import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.gui.toimintoIkkunat.OhjeIkkuna;
 import keimo.seikkailupeli.io.SyöteYhdistetty;
 import keimo.seikkailupeli.kenttä.Maailma;
@@ -14,6 +14,7 @@ import keimo.seikkailupeli.ruudut.KehittäjäRuutu;
 import keimo.seikkailupeli.ruudut.LoppuRuutu;
 import keimo.seikkailupeli.ruudut.PeliRuutu;
 import keimo.seikkailupeli.ruudut.PeliRuutuLataus;
+import keimo.seikkailupeli.ruudut.SimulaatioRuutu;
 import keimo.seikkailupeli.ruudut.TarinaRuutu;
 import keimo.seikkailupeli.ruudut.ValikkoRuutu;
 import keimo.seikkailupeli.ruudut.asetusRuudut.AsetusRuutu;
@@ -25,7 +26,6 @@ import keimo.seikkailupeli.äänet.Musat;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 public class Renderöinti {
 
@@ -51,17 +51,13 @@ public class Renderöinti {
 	}
 
     private static void luoShaderit() {
-        valikkoShader = new Shader("staattinen");
+        valikkoShader = Assets.annaShader("valikko");
 		valikkoShader.asetaSampler(0);
-		valikkoShader.setUniform("color", new Vector4f(1f, 1f, 1f, 1f));
-		valikkoShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
-		valikkoShader.setUniform("addcolor", new Vector4f(0f, 0f, 0f, 0f));
+		valikkoShader.nollaaShaderEfektit();
 
-        peliShader = new Shader("shader");
+        peliShader = Assets.annaShader("peli");
 		peliShader.asetaSampler(0);
-		peliShader.setUniform("color", new Vector4f(1f, 1f, 1f, 1f));
-		peliShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
-		peliShader.setUniform("addcolor", new Vector4f(0f, 0f, 0f, 0f));
+		peliShader.nollaaShaderEfektit();
     }
 
     public static void renderöiRuutu(Ikkuna ikkuna) {
@@ -87,8 +83,8 @@ public class Renderöinti {
 			case LOPPURUUTU -> {
 				LoppuRuutu.renderöi(valikkoShader, ikkuna);
 			}
-			case VIRHERUUTU -> {
-				VirheRuutu.renderöi(valikkoShader, ikkuna);
+			case SIMULAATIORUUTU -> {
+				SimulaatioRuutu.renderöi(peliShader, ikkuna);
 			}
 			case EDITORIRUUTU -> {
 				EditoriRuutu.renderöi(ikkuna, kamera);
@@ -191,8 +187,8 @@ public class Renderöinti {
 			case "editoriruutu_varmistus" -> {
 				Peli.aktiivinenRuutu = Peli.Ruudut.EDITORIRUUTU_VARMISTUS;
 			}
-			case "virheruutu" -> {
-				Peli.aktiivinenRuutu = Peli.Ruudut.VIRHERUUTU;
+			case "simulaatioruutu" -> {
+				Peli.aktiivinenRuutu = Peli.Ruudut.SIMULAATIORUUTU;
 				Peli.pause = true;
 			}
 		}

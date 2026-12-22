@@ -2,13 +2,13 @@ package keimo.seikkailupeli.ruudut;
 
 import keimo.TarkistettavatArvot;
 import keimo.TarkistettavatArvot.PelinLopetukset;
+import keimo.keimoengine.KeimoEngine;
 import keimo.keimoengine.fontit.KeimoFontit;
 import keimo.keimoengine.fontit.Väri;
 import keimo.keimoengine.grafiikat.*;
 import keimo.keimoengine.grafiikat.guikomponentit.MenuKomponentti;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
-import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.äänet.Äänet;
 
@@ -172,7 +172,7 @@ public class LoppuRuutu {
 
     public static void jatka() {
         Äänet.toistaSFX("Valinta");
-        Peli.vaatiiUudelleenkäynnistyksen = true;
+        KeimoEngine.vaatiiUudelleenkäynnistyksen = true;
     }
 
     private static void alustaGrafiikat() {

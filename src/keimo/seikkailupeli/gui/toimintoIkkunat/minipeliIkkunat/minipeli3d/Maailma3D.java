@@ -7,17 +7,15 @@ import keimo.keimoengine.grafiikat.Teksti;
 import keimo.keimoengine.grafiikat.guikomponentit.StaattinenRenderöinti;
 import keimo.keimoengine.grafiikat.objekti2d.Model;
 import keimo.keimoengine.grafiikat.objekti3d.Model3D;
-import keimo.keimoengine.grafiikat.objekti3d.Transform3D;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.assets.TavoiteLista;
-import keimo.seikkailupeli.assets.huone.Huone;
 import keimo.seikkailupeli.assets.huone.Huone3D;
+import keimo.seikkailupeli.gui.hud.DebugTeksti;
 import keimo.seikkailupeli.gui.hud.HUD;
 import keimo.seikkailupeli.kenttä.ErikoisTileMuutokset;
-import keimo.seikkailupeli.objektit.entityt.Entity;
 import keimo.seikkailupeli.objektit.kenttäkohteet.KenttäKohde;
 import keimo.seikkailupeli.objektit.kenttäkohteet.VisuaalinenObjekti;
 import keimo.seikkailupeli.objektit.kenttäkohteet.esine.Esine;
@@ -37,18 +35,13 @@ import org.joml.Vector4f;
 
 public class Maailma3D {
 
-    public static ArrayList<Maasto> tilet = new ArrayList<>();
-    public static ArrayList<KenttäKohde> kenttäObjektit = new ArrayList<>();
-    public static ArrayList<Entity> entityt = new ArrayList<>();
-    public static ArrayList<String> taustakuvat = new ArrayList<>();
-    static Matrix4f world;
-    static int scale = 32;
     private static Huone3D ladattuHuone;
     private static HashMap<Integer, Huone3D> huone3dKartta = new HashMap<>();
     private static int huoneenId = 0;
     public static boolean debugTiedotNäkyvissä = false;
     private static boolean voitto = false;
 
+    private static Shader objekti3dShader = Assets.annaShader("maailma3d_teksti");
     private static Renderöitävä virheTekstuuri = Assets.annaTekstuuri("vakio");
     private static Teksti voittoTeksti = new Teksti("VOITIT PELIN!", Väri.yellow, 1400, 400, KeimoFontit.fontti_keimo_100, false);
     private static Teksti voittoTeksti2 = new Teksti("Salainen reitti on avattu", Väri.yellow, 2800, 200, KeimoFontit.fontti_keimo_100, false);
@@ -57,56 +50,6 @@ public class Maailma3D {
     private static Teksti vihjeTeksti2 = new Teksti("Tavoite 2. rivi", Väri.cyan, 3300, 125, KeimoFontit.fontti_keimo_100, false);
 
     public static void createWorld() {
-        world = new Matrix4f().setTranslation(new Vector3f(0));
-        world.scale(scale);
-        for (Huone huone : Peli.annaHuoneKartta().values()) {
-            for (int y = 0; y < huone.annaKoko(); y++) {
-                for (int x = 0; x < huone.annaKoko(); x++) {
-                    if (huone.annaHuoneenMaastoSisältö()[x][y] != null) {
-                        Maasto m = huone.annaHuoneenMaastoSisältö()[x][y];
-                        String tiedostonNimi = huone.annaHuoneenMaastoSisältö()[x][y].annaKuvanTiedostoNimi();
-                        if (tiedostonNimi != null) {
-                            ArrayList<String> ominaisuusLista = new ArrayList<>();
-                            ominaisuusLista.add("kuva=" + tiedostonNimi);
-                            tiedostonNimi = tiedostonNimi.substring(0, tiedostonNimi.length()-4);
-                            if (m instanceof Tile) tilet.add(Maasto.luoMaastoTiedoilla("Tile", x, y, ominaisuusLista));
-                        }
-                    }
-                    if (huone.annaHuoneenKenttäSisältö()[x][y] != null) {
-                        String tiedostonNimi = huone.annaHuoneenKenttäSisältö()[x][y].annaKuvanTiedostoNimi();
-                        if (tiedostonNimi != null) {
-                            tiedostonNimi = tiedostonNimi.substring(0, tiedostonNimi.length()-4);
-                            String objektinNimi =  ("" + tiedostonNimi.charAt(0)).toUpperCase() + tiedostonNimi.substring(1);
-                            ArrayList<String> ominaisuusLista = huone.annaHuoneenKenttäSisältö()[x][y].annaLisäOminaisuudet();
-                            kenttäObjektit.add(KenttäKohde.luoObjektiTiedoilla(objektinNimi, x, y, ominaisuusLista));
-                        }
-                    }
-                    if (huone.annaHuoneenNPCSisältö()[x][y] != null) {
-                        String tiedostonNimi = huone.annaHuoneenNPCSisältö()[x][y].annaKuvanTiedostoNimi();
-                        if (tiedostonNimi != null) {
-                            tiedostonNimi = tiedostonNimi.substring(0, tiedostonNimi.length()-4);
-                            String entityNimi =  ("" + tiedostonNimi.charAt(0)).toUpperCase() + tiedostonNimi.substring(1);
-                            ArrayList<String> ominaisuusLista = huone.annaHuoneenNPCSisältö()[x][y].annaLisäOminaisuudet();
-                            entityt.add(Entity.luoEntityTiedoilla(entityNimi, x, y, ominaisuusLista));
-                        }
-                    }
-                }
-            }
-            if (huone.annaTaustanPolku() != null && huone.annaTaustanPolku() != "") {
-                taustakuvat.add(huone.annaTaustanPolku());
-            }
-        }
-
-        // for (String s : Maailma.taustakuvat) {
-        //     try {
-        //         String taustanNimi = s.substring(0, s.length()-4);
-        //         Tausta.taustaTekstuurit.put(taustanNimi, new Tekstuuri("tiedostot/kuvat/taustat/" + s));
-        //     }
-        //     catch (StringIndexOutOfBoundsException sioobe) {
-        //         System.out.println("Virheellinen tausta: " + s);
-        //         sioobe.printStackTrace();
-        //     }
-        // }
         createWorld3D();
     }
 
@@ -144,7 +87,7 @@ public class Maailma3D {
         huone3dKartta.put(4, new Huone3D(4, "Tölkki", modelTölkki, null));
         vaihdaHuonetta(huoneenId);
 
-        DebugTeksti.luoDebugTekstit();
+        DebugTekstiM3D.luoDebugTekstit();
     }
 
     public static void luoMinipeliIkkuna() {
@@ -185,11 +128,10 @@ public class Maailma3D {
         }
         else {
             renderöi3DSkene(window, shader);
-            //renderöiPyörivätObjektit();
             if (Peli.huone != null) renderöi3DMaailma(shader, window);
             renderöiVihjeTeksti(window);
-            DebugTeksti.renderöiDebugTeksti(window);
-            DebugTeksti.renderöiLisäMoodiTekstit(window);
+            DebugTekstiM3D.renderöiDebugTeksti(window);
+            DebugTekstiM3D.renderöiLisäMoodiTekstit(window);
         }
     }
 
@@ -219,22 +161,6 @@ public class Maailma3D {
         }
     }
 
-    static Shader teksti3dShader = new Shader("shader");
-    public static Shader objekti3dShader = new Shader("shader");
-    static Transform3D transform3DTeksti = new Transform3D();
-    static Transform3D transform3DMalli = new Transform3D();
-    protected static void renderöiPyörivätObjektit() {
-        teksti3dShader.bind();
-
-        transform3DTeksti.setPosition(new Vector3f(0, -5f, -5));
-        transform3DTeksti.getRotation().rotateAxis((float)Math.toRadians(2 * 1f), 0, 1, 0);
-        Matrix4f mat3DTeksti = new Matrix4f();
-        mat3DTeksti.mul(transform3DTeksti.getTransformation());
-        teksti3dShader.asetaSijainti(mat3DTeksti);
-        väriEfekti2(teksti3dShader);
-        Assets.getModel3D("KeimoTeksti").draw();
-    }
-
     public static void renderöi3DMaailma(Shader shader, Ikkuna window) {
         try {
             for (int y = 0; y < Peli.annaMaastoKenttä().length; y++) {
@@ -243,7 +169,7 @@ public class Maailma3D {
                     if (m instanceof Tile) {
                         Tile t = (Tile)m;
                         if (t != null) {
-                            renderöiTile(t, x, Peli.annaMaastoKenttä().length/2 -y, world, shader);
+                            renderöiTile(t, x, Peli.annaMaastoKenttä().length/2 -y, shader);
                         }
                     }
                 }
@@ -252,8 +178,6 @@ public class Maailma3D {
                 for (int x = 0; x < Peli.annaObjektiKenttä().length; x++) {
                     KenttäKohde k = Peli.annaObjektiKenttä()[x][y];
                     if (k != null) {
-                        //if (k.onkoKolmiUlotteinen()) renderöi3dKenttäObjekti(k, x, -y, 1, world, shader);
-                        //else renderöiKenttäObjekti(k, x, Peli.annaObjektiKenttä().length/2 -y, 0, shader);
                         renderöiKenttäObjekti(k, x, Peli.annaObjektiKenttä().length/2 -y, -24, shader);
                     }
                 }
@@ -265,7 +189,7 @@ public class Maailma3D {
         }
     }
 
-    protected static void renderöiTile(Tile tile, int x, int y, Matrix4f world, Shader shader) {
+    protected static void renderöiTile(Tile tile, int x, int y, Shader shader) {
         shader.bind();
         if (Assets.annaTileTekstuurit().containsKey(tile.annaTekstuurinNimi())) Assets.annaTileTekstuurit().get(tile.annaTekstuurinNimi()).bind(0);
 		else virheTekstuuri.bind(0);
@@ -310,7 +234,7 @@ public class Maailma3D {
         Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
         shader.bind();
 		shader.asetaSampler(0);
@@ -322,7 +246,7 @@ public class Maailma3D {
         if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
         else virheTekstuuri.bind(0);
         
-        Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, 0));
+        Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
@@ -355,7 +279,7 @@ public class Maailma3D {
     protected static void renderöi3dKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
         Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
 		Matrix4f resultMatrix = cameraMatrix.mul(objektinSijainti);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
         shader.bind();
 		shader.asetaSampler(0);
@@ -430,23 +354,15 @@ public class Maailma3D {
     public static void liiku(Liike liike) {
         switch (liike) {
             case ETEENPÄIN:
-                //xSij += hNopeus * (float)Math.cos(Math.toRadians(yaw));
-                //zSij += hNopeus * (float)Math.sin(Math.toRadians(yaw));
                 liikuEteenpäin = true;
             break;
             case TAAKSEPÄIN:
-                //xSij -= hNopeus * (float)Math.cos(Math.toRadians(yaw));
-                //zSij -= hNopeus * (float)Math.sin(Math.toRadians(yaw));
                 liikuTaaksepäin = true;
             break;
             case VASEN:
-                //xSij += hNopeus * (float)Math.sin(Math.toRadians(yaw));
-                //zSij -= hNopeus * (float)Math.cos(Math.toRadians(yaw));
                 liikuVasemmalle = true;
             break;
             case OIKEA:
-                //xSij -= hNopeus * (float)Math.sin(Math.toRadians(yaw));
-                //zSij += hNopeus * (float)Math.cos(Math.toRadians(yaw));
                 liikuOikealle = true;
             break;
             case ALAS:
@@ -546,7 +462,7 @@ public class Maailma3D {
                 pitch += kääntöNopeus;
                 // if (Maailma3D.pitch > 89.999) Maailma3D.pitch = 89.999f;
                 // else Maailma3D.pitch = Math.round(Maailma3D.pitch);
-                if (pitch < -90) pitch = -90;
+                if (pitch > 90) pitch = 90;
             }
             case ALAS -> {
                 pitch -= kääntöNopeus;
@@ -571,9 +487,16 @@ public class Maailma3D {
         yKohde = kameranYSij + (float)Math.sin(Math.toRadians(pitch));
         xKohde = xSij + (float)Math.cos(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
         zKohde = zSij + (float)Math.sin(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
-        upY = (float)Math.cos(Math.toRadians(roll)) * (float)Math.cos(Math.toRadians(pitch));
-        upZ = (float)Math.sin(Math.toRadians(roll)) * (float)Math.cos(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
-        upX = (float)Math.sin(Math.toRadians(roll)) * (float)-Math.sin(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
+        if (pitch >= 90 || pitch <= -90) {
+            upY = 0;
+            upZ = 1;
+            upX = 0;
+        }
+        else {
+            upY = (float)Math.cos(Math.toRadians(roll)) * (float)Math.cos(Math.toRadians(pitch));
+            upZ = (float)Math.sin(Math.toRadians(roll)) * (float)Math.cos(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
+            upX = (float)Math.sin(Math.toRadians(roll)) * (float)-Math.sin(Math.toRadians(yaw)) * (float)Math.cos(Math.toRadians(pitch));
+        }
     }
 
     private static void tarkistaVoitto() {
@@ -599,21 +522,21 @@ public class Maailma3D {
         int sijy = (int)(window.getHeight()/3.75f);
         int sijyOffset = (int)(window.getHeight()/54f);
         vihjeTeksti.päivitäTeksti("Tavoite: Etsi Keimon koti");
-        HUD.renderöiTeksti(vihjeTeksti, sijx, sijy, window);
+        DebugTeksti.renderöiTeksti(vihjeTeksti, sijx, sijy, window);
         vihjeTeksti2.päivitäTeksti("Yo-kylä 46 A 24");
-        HUD.renderöiTeksti(vihjeTeksti2, sijx, sijy + sijyOffset, window);
+        DebugTeksti.renderöiTeksti(vihjeTeksti2, sijx, sijy + sijyOffset, window);
     }
 
-    public class DebugTeksti {
+    public class DebugTekstiM3D {
 
-        static Teksti[] debugInfoTekstit = new Teksti[13];
+        static Teksti[] debugInfoTekstit = new Teksti[14];
         static Teksti lisäMoodiTeksti = new Teksti("moodi", Väri.orange, 1200, 48);
         static DecimalFormat kaksiDesimaalia = new DecimalFormat("##.##");
         static DecimalFormat neljäDesimaalia = new DecimalFormat("##.####");
 
         public static void luoDebugTekstit() {
             for (int i = 0; i < debugInfoTekstit.length; i++) {
-                debugInfoTekstit[i] = new Teksti("debug", Väri.green, 1200, 48);
+                debugInfoTekstit[i] = new Teksti("debug", Väri.green, 1300, 48);
             }
         }
 
@@ -623,36 +546,34 @@ public class Maailma3D {
                     int sijx = (int)(window.getWidth()/2f);
                     int sijy = (int)(window.getHeight()/3.75f);
                     int sijyOffset = (int)(window.getHeight()/54f);
-                    debugInfoTekstit[0].päivitäTeksti("Keimo3D Simulaattori v0.3");
-                    HUD.renderöiTeksti(debugInfoTekstit[0], sijx, sijy + 3*sijyOffset, window);
+                    debugInfoTekstit[0].päivitäTeksti("Keimo3D Simulaattori v0.4");
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[0], sijx, sijy + 3*sijyOffset, window);
                     debugInfoTekstit[1].päivitäTeksti("ESC: Poistu simulaattorista");
-                    HUD.renderöiTeksti(debugInfoTekstit[1], sijx, sijy + 4*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[1], sijx, sijy + 4*sijyOffset, window);
                     debugInfoTekstit[2].päivitäTeksti("F5: Huijauskoodit");
-                    HUD.renderöiTeksti(debugInfoTekstit[2], sijx, sijy + 5*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[2], sijx, sijy + 5*sijyOffset, window);
+                    debugInfoTekstit[3].päivitäTeksti("NUM +/-: Vaihda kenttää");
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[3], sijx, sijy + 6*sijyOffset, window);
 
-                    //if (KeimoEngine.frameTime > 0) debugInfoTekstit[3].päivitäTeksti("fps: " + kaksiDesimaalia.format(1d / (KeimoEngine.frameTime / KeimoEngine.frames)));
-                    //else debugInfoTekstit[3].päivitäTeksti("fps: " + kaksiDesimaalia.format(1d / (KeimoEngine.frameTime+0.00001 / KeimoEngine.frames)));
-                    //debugInfoTekstit[3].päivitäTeksti("fps: " + kaksiDesimaalia.format(1d /KeimoEngine.keskivertoFrameAika));
-                    //HUD.renderöiTeksti(debugInfoTekstit[3], sijx, 120, window);
                     if (ladattuHuone != null) debugInfoTekstit[4].päivitäTeksti("Kenttä: " + ladattuHuone.annaNimi() + " (" + ladattuHuone.annaId() + ")");
                     else debugInfoTekstit[4].päivitäTeksti("Kenttä: " + "Ei määritetty" + " (+ / - : vaihda)");
-                    HUD.renderöiTeksti(debugInfoTekstit[4], sijx, sijy + 6*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[4], sijx, sijy + 7*sijyOffset, window);
                     debugInfoTekstit[5].päivitäTeksti("sij X: " + xSij);
-                    HUD.renderöiTeksti(debugInfoTekstit[5], sijx, sijy + 7*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[5], sijx, sijy + 8*sijyOffset, window);
                     debugInfoTekstit[6].päivitäTeksti("sij Y: " + ySij);
-                    HUD.renderöiTeksti(debugInfoTekstit[6], sijx, sijy + 8*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[6], sijx, sijy + 9*sijyOffset, window);
                     debugInfoTekstit[7].päivitäTeksti("sij Z: " + zSij);
-                    HUD.renderöiTeksti(debugInfoTekstit[7], sijx, sijy + 9*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[7], sijx, sijy + 10*sijyOffset, window);
                     debugInfoTekstit[8].päivitäTeksti("H-nopeus: " + hNopeus);
-                    HUD.renderöiTeksti(debugInfoTekstit[8], sijx, sijy + 10*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[8], sijx, sijy + 11*sijyOffset, window);
                     debugInfoTekstit[9].päivitäTeksti("V-nopeus: " + vNopeus);
-                    HUD.renderöiTeksti(debugInfoTekstit[9], sijx, sijy + 11*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[9], sijx, sijy + 12*sijyOffset, window);
                     debugInfoTekstit[10].päivitäTeksti("Kulma Y (Yaw): " + yaw);
-                    HUD.renderöiTeksti(debugInfoTekstit[10], sijx, sijy + 12*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[10], sijx, sijy + 13*sijyOffset, window);
                     debugInfoTekstit[11].päivitäTeksti("Kulma X (Pitch): " + pitch);
-                    HUD.renderöiTeksti(debugInfoTekstit[11], sijx, sijy + 13*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[11], sijx, sijy + 14*sijyOffset, window);
                     debugInfoTekstit[12].päivitäTeksti("Kulma Z (Roll): " + roll);
-                    HUD.renderöiTeksti(debugInfoTekstit[12], sijx, sijy + 14*sijyOffset, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[12], sijx, sijy + 15*sijyOffset, window);
         
                 }
                 catch (NullPointerException npe) {
@@ -663,10 +584,12 @@ public class Maailma3D {
         }
         
         public static void renderöiLisäMoodiTekstit(Ikkuna window) {
-            int sijx = (int)(window.getWidth()/5.5);
+            int sijx = (int)(window.getWidth()/2f);
+            int sijy = (int)(window.getHeight()/3.75f);
+            int sijyOffset = (int)(window.getHeight()/54f);
             if (moonJump) {
                 lisäMoodiTeksti.päivitäTeksti("Moonjump");
-                HUD.renderöiTeksti(lisäMoodiTeksti, sijx, 500, window);
+                DebugTeksti.renderöiTeksti(lisäMoodiTeksti, sijx, sijy + 16*sijyOffset, window);
             }
         }
     }

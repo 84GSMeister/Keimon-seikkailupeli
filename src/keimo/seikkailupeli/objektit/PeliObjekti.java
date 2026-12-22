@@ -45,7 +45,6 @@ public abstract class PeliObjekti implements Käännettävä {
         this.lisäOminaisuudet.clear();
         
         if (ominaisuusLista != null) {
-            this.lisäOminaisuudet = new ArrayList<>();
             for (String s : ominaisuusLista) {
                 this.lisäOminaisuudet.add(new String(s));
             }
@@ -187,5 +186,13 @@ public abstract class PeliObjekti implements Käännettävä {
 
     public KuvaObjekti annaTekstuuriObjekti() {
         return tekstuuriObjekti;
+    }
+
+    public Neliö annaHitbox() {
+        return hitbox;
+    }
+
+    public Transform3D annaTransform() {
+        return transform;
     }
 }

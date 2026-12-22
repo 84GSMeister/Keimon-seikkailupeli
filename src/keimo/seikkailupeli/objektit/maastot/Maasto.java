@@ -48,6 +48,8 @@ public abstract class Maasto extends PeliObjekti {
                 case OIKEA: return estääLiikkumisenOikea;
                 case ALAS: return estääLiikkumisenAlas;
                 case YLÖS: return estääLiikkumisenYlös;
+                case YLÄVASEN, ALAVASEN: return estääLiikkumisenVasen;
+                case YLÄOIKEA, ALAOIKEA: return estääLiikkumisenOikea;
                 case null, default: return false;
             }
         }

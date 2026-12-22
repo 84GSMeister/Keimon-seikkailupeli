@@ -9,11 +9,7 @@ import keimo.keimoengine.grafiikat.objekti3d.Model3D;
 import keimo.keimoengine.grafiikat.objekti3d.TextureCache;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.grafiikat.shaderit.TekstiVäriShader;
-import keimo.keimoengine.grafiikat.shaderit.TestiShader;
-import keimo.keimoengine.grafiikat.shaderit.TrippiShader;
-import keimo.keimoengine.grafiikat.shaderit.VäriliukuShader;
 import keimo.keimoengine.grafiikat.shaderit.VärinvaihtoShader;
-import keimo.keimoengine.grafiikat.shaderit.VärinvaihtoShaderKuu;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
 import keimo.seikkailupeli.objektit.Suunnallinen.Suunta;
 import keimo.seikkailupeli.objektit.Suunnallinen.SuuntaVasenOikea;
@@ -36,6 +32,7 @@ public class Assets {
     private static HashMap<String, File> musaTiedostot = new HashMap<>();
     private static HashMap<String, Renderöitävä> tekstuurit = new HashMap<>();
     private static HashMap<String, Renderöitävä> tileTekstuurit = new HashMap<>();
+    private static HashMap<String, Renderöitävä> koristeEsineTekstuurit = new HashMap<>();
     private static HashMap<String, Renderöitävä> taustaTekstuurit = new HashMap<>();
     private static HashMap<String, Renderöitävä> tarinaTekstuurit = new HashMap<>();
     private static HashMap<String, Renderöitävä> dialogiTekstuurit = new HashMap<>();
@@ -56,6 +53,12 @@ public class Assets {
 
     public static Model getModel(int kääntöAsteet, boolean xPeilaus, boolean yPeilaus) {
         return EngineAssets.getModel(kääntöAsteet, xPeilaus, yPeilaus);
+    }
+
+    public static Model annaMoniTileModel(int koko) {
+        switch (koko) {
+            default: return EngineAssets.getModel10x10();
+        }
     }
 
     public static Model getModel(Suunta suunta) {
@@ -90,6 +93,10 @@ public class Assets {
         return tileTekstuurit;
     }
 
+    public static HashMap<String, Renderöitävä> annaKoristeEsineTekstuurit() {
+        return koristeEsineTekstuurit;
+    }
+
     public static HashMap<String, Renderöitävä> annaTaustaTekstuurit() {
         return taustaTekstuurit;
     }
@@ -112,7 +119,17 @@ public class Assets {
         }
         else {
             assert false : "Tekstuuria ei löytynyt: " + nimi;
-            return tileTekstuurit.get("vakio");
+            return tekstuurit.get("vakio");
+        }
+    }
+
+    public static Renderöitävä annaKoristeEsineTekstuuri(String nimi) {
+        if (koristeEsineTekstuurit.containsKey(nimi)) {
+            return koristeEsineTekstuurit.get(nimi);
+        }
+        else {
+            assert false : "Tekstuuria ei löytynyt: " + nimi;
+            return tekstuurit.get("vakio");
         }
     }
 
@@ -214,7 +231,7 @@ public class Assets {
         lisää3DMalli("yo-kyla",         0.005f,  true);
         lisää3DMalli("Kolikko",         3f,      true);
         lisää3DMalli("KeimoTeksti",     0.0125f, true);
-        lisää3DMalli("tölkki",          0.075f,  true);
+        lisää3DMalli("tölkki",          1.5f,  true);
     }
 
     public static void lataaTekstuurit() {
@@ -304,20 +321,21 @@ public class Assets {
         tekstuurit.put("ämpärikone", new Tekstuuri("tiedostot/kuvat/kenttäkohteet/ämpärikone.png"));
 
         // Entityiden tekstuurit
-        tekstuurit.put("asevihu", new Animaatio("tiedostot/kuvat/npc/asevihu.gif"));
-        tekstuurit.put("asevihu_lyöty", new Tekstuuri("tiedostot/kuvat/npc/asevihu_lyöty.png"));
-        tekstuurit.put("asevihu_ämpäröity", new Tekstuuri("tiedostot/kuvat/npc/asevihu_ämpäröity.png"));
-        tekstuurit.put("pahavihu", new Animaatio("tiedostot/kuvat/npc/pahavihu.gif"));
-        tekstuurit.put("pahavihu_lyöty", new Tekstuuri("tiedostot/kuvat/npc/pahavihu_lyöty.png"));
-        tekstuurit.put("pikkuvihu", new Animaatio("tiedostot/kuvat/npc/pikkuvihu.gif"));
-        tekstuurit.put("pikkuvihu_lyöty", new Tekstuuri("tiedostot/kuvat/npc/pikkuvihu_lyöty.png"));
-        tekstuurit.put("pikkuvihu_ämpäröity", new Tekstuuri("tiedostot/kuvat/npc/pikkuvihu_suutari.png"));
-        tekstuurit.put("vartija_off", new Tekstuuri("tiedostot/kuvat/npc/vartija_off.png"));
-        tekstuurit.put("vartija_on", new Animaatio("tiedostot/kuvat/npc/vartija_on.gif"));
-        tekstuurit.put("boss_aggr", new Animaatio("tiedostot/kuvat/npc/boss/boss_aggr.gif"));
-        tekstuurit.put("boss_idle", new Animaatio("tiedostot/kuvat/npc/boss/boss_idle.gif"));
-        tekstuurit.put("boss_kuollut", new Tekstuuri("tiedostot/kuvat/npc/boss/boss_kuollut.png"));
-        tekstuurit.put("boss_spin", new Animaatio("tiedostot/kuvat/npc/boss/boss_spin.gif"));
+        tekstuurit.put("asevihu", new Animaatio("tiedostot/kuvat/entity/npc/asevihu_walk.gif"));
+        tekstuurit.put("asevihu_ampuminen", new Animaatio("tiedostot/kuvat/entity/npc/asevihu_shoot.gif", 1));
+        tekstuurit.put("asevihu_lyöty", new Animaatio("tiedostot/kuvat/entity/npc/asevihu_death.gif", 1));
+        tekstuurit.put("asevihu_ämpäröity", new Tekstuuri("tiedostot/kuvat/entity/npc/asevihu_ämpäröity.png"));
+        tekstuurit.put("pahavihu", new Animaatio("tiedostot/kuvat/entity/npc/pahavihu.gif"));
+        tekstuurit.put("pahavihu_lyöty", new Animaatio("tiedostot/kuvat/entity/npc/pahavihu_death.gif", 1));
+        tekstuurit.put("pikkuvihu", new Animaatio("tiedostot/kuvat/entity/npc/pikkuvihu.gif"));
+        tekstuurit.put("pikkuvihu_lyöty", new Animaatio("tiedostot/kuvat/entity/npc/pikkuvihu_death.gif", 1));
+        tekstuurit.put("pikkuvihu_ämpäröity", new Tekstuuri("tiedostot/kuvat/entity/npc/pikkuvihu_suutari.png"));
+        tekstuurit.put("vartija_off", new Tekstuuri("tiedostot/kuvat/entity/npc/vartija_off.png"));
+        tekstuurit.put("vartija_on", new Animaatio("tiedostot/kuvat/entity/npc/vartija_on.gif"));
+        tekstuurit.put("boss_aggr", new Animaatio("tiedostot/kuvat/entity/npc/boss/boss_aggr.gif"));
+        tekstuurit.put("boss_idle", new Animaatio("tiedostot/kuvat/entity/npc/boss/boss_idle.gif"));
+        tekstuurit.put("boss_kuollut", new Tekstuuri("tiedostot/kuvat/entity/npc/boss/boss_kuollut.png"));
+        tekstuurit.put("boss_spin", new Animaatio("tiedostot/kuvat/entity/npc/boss/boss_spin.gif"));
         tekstuurit.put("ammus", new Tekstuuri("tiedostot/kuvat/entity/ammus.png"));
         tekstuurit.put("laatikko", new Tekstuuri("tiedostot/kuvat/entity/työnnettävä_laatikko.png"));
         tekstuurit.put("laatikko_iso", new Tekstuuri("tiedostot/kuvat/entity/iso_laatikko.png"));
@@ -327,6 +345,9 @@ public class Assets {
         // Erikoistiletekstuurit
         tekstuurit.put("kassa_vihkoauki", new Tekstuuri("tiedostot/kuvat/kenttäkohteet/visuaaliset_objektit/kassa_vihkoauki_e.png"));
         tekstuurit.put("kassa_vihkokiinni", new Tekstuuri("tiedostot/kuvat/kenttäkohteet/visuaaliset_objektit/kassa_vihkokiinni_e.png"));
+
+        // Efektit
+        tekstuurit.put("efekti_kolikko", new Animaatio("tiedostot/kuvat/efektit/kolikko_kimmellys.gif", 20, 1));
 
         // Valikot ja asetukset
         tekstuurit.put("menu_logo", new Tekstuuri("tiedostot/kuvat/menu/KEIMON_logo.png"));
@@ -347,6 +368,7 @@ public class Assets {
         tekstuurit.put("asetukset_ohjaimet_nintendo", new Tekstuuri("tiedostot/kuvat/gui/asetukset/ohjainkuvakkeet_nintendo.png"));
         tekstuurit.put("asetukset_ohjaimet_playstation", new Tekstuuri("tiedostot/kuvat/gui/asetukset/ohjainkuvakkeet_playstation.png"));
         tekstuurit.put("shader_kerros", new Tekstuuri("tiedostot/kuvat/menu/shader_kerros.png"));
+        tekstuurit.put("tile_hitbox_kehys", new Tekstuuri("tiedostot/kuvat/gui/tile_hitbox_kehys.png"));
         tekstuurit.put("entity_hitbox_kehys", new Tekstuuri("tiedostot/kuvat/gui/entity_hitbox_kehys.png"));
         tekstuurit.put("objekti_hitbox_kehys", new Tekstuuri("tiedostot/kuvat/gui/objekti_hitbox_kehys.png"));
 
@@ -484,9 +506,9 @@ public class Assets {
         // Editori
         tekstuurit.put("editori_popup_pohja", new Tekstuuri("tiedostot/kuvat/editori/popup_valinta_pohja.png"));
         tekstuurit.put("editori_valittu", new Tekstuuri("tiedostot/kuvat/editori/valittu.png"));
-        tekstuurit.put("editori_yläpalkki_pohja_vasen", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_vasen.png"));
-        tekstuurit.put("editori_yläpalkki_pohja_oikea", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_oikea.png"));
-        tekstuurit.put("editori_yläpalkki_pohja_keski", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_keski.png"));
+        tekstuurit.put("editori_yläpalkki_pohja_1x", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_1x.png"));
+        tekstuurit.put("editori_yläpalkki_pohja_2x", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_2x.png"));
+        tekstuurit.put("editori_yläpalkki_pohja_3x", new Tekstuuri("tiedostot/kuvat/editori/yläpalkki_pohja_3x.png"));
         tekstuurit.put("editori_kopioi_ominaisuudet", new Tekstuuri("tiedostot/kuvat/editori/kopioi_ominaisuudet.png"));
         tekstuurit.put("editori_välilehti_tiedosto", new Tekstuuri("tiedostot/kuvat/editori/välilehti_tiedosto.png"));
         tekstuurit.put("editori_välilehti_huone", new Tekstuuri("tiedostot/kuvat/editori/välilehti_huone.png"));
@@ -521,13 +543,18 @@ public class Assets {
         tekstuurit.put("editori_objektivalikko_välilehti", new Tekstuuri("tiedostot/kuvat/editori/objektivalikko_välilehti.png"));
         tekstuurit.put("editori_dialogi_uusi", new Tekstuuri("tiedostot/kuvat/editori/dialogi_uusi.png"));
         tekstuurit.put("editori_dialogi_poista", new Tekstuuri("tiedostot/kuvat/editori/dialogi_poista.png"));
+        tekstuurit.put("editori_valinta_lisää", new Tekstuuri("tiedostot/kuvat/editori/valinta_lisää.png"));
+        tekstuurit.put("editori_tarina_uusi", new Tekstuuri("tiedostot/kuvat/editori/tarina_uusi.png"));
+        tekstuurit.put("editori_tarina_poista", new Tekstuuri("tiedostot/kuvat/editori/tarina_poista.png"));
+
 
         lataaTileTekstuurit();
+        lataaKoristeEsineTekstuurit();
         lataaTaustaTekstuurit();
         lataaTarinaTekstuurit();
         lataaDialogiTekstuurit();
 
-        //Animaatio.exportGifFramesAsPng("tiedostot/kuvat/pelaaja/idle/idle_neutraali_laiha_32.gif");
+        //Animaatio.exportGifFramesAsPng("tiedostot/kuvat/loppuruudut/häviö_kuolema_juhani.gif");
     }
 
     private static void lataaTileTekstuurit() {
@@ -547,6 +574,31 @@ public class Assets {
                         String tekstuurinNimi = f.getName().substring(0, f.getName().length() -4);
                         if (!tileTekstuurit.containsKey(tekstuurinNimi)) {
                             tileTekstuurit.put(tekstuurinNimi, new Animaatio(f.getPath()));
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void lataaKoristeEsineTekstuurit() {
+        try {
+            File[] koristeKuvaTiedostot = new File("tiedostot/kuvat/kenttäkohteet/visuaaliset_objektit").listFiles();
+            for (File f : koristeKuvaTiedostot) {
+                if (!f.isDirectory()) {
+                    if (f.getName().endsWith(".png") || f.getName().endsWith(".jpg") || f.getName().endsWith(".bmp") || f.getName().endsWith(".tga")) {
+                        String tekstuurinNimi = f.getName().substring(0, f.getName().length() -4);
+                        if (!koristeEsineTekstuurit.containsKey(tekstuurinNimi)) {
+                            koristeEsineTekstuurit.put(tekstuurinNimi, new Tekstuuri(f.getPath()));
+                        }
+                    }
+                    else if (f.getName().endsWith(".gif")) {
+                        String tekstuurinNimi = f.getName().substring(0, f.getName().length() -4);
+                        if (!koristeEsineTekstuurit.containsKey(tekstuurinNimi)) {
+                            koristeEsineTekstuurit.put(tekstuurinNimi, new Animaatio(f.getPath()));
                         }
                     }
                 }
@@ -641,16 +693,33 @@ public class Assets {
     public static void lataaShaderit() {
         shaderit.put("vakio", new Shader("shader"));
         shaderit.put("staattinen", new Shader("staattinen"));
+        shaderit.put("peli", new Shader("shader"));
+        shaderit.put("valikko", new Shader("staattinen"));
+        shaderit.put("tekstishader", new Shader("tekstishader"));
         shaderit.put("värinvaihto", new VärinvaihtoShader(0));
         shaderit.put("värinvaihto2", new VärinvaihtoShader(1));
-        shaderit.put("väriliuku", new VäriliukuShader());
-        shaderit.put("kuu", new VärinvaihtoShaderKuu());
+        shaderit.put("väriliuku", new Shader("väriliuku"));
+        shaderit.put("metsä_pimeä", new Shader("metsä_pimeä"));
+        shaderit.put("kuu", new Shader("kuu"));
         shaderit.put("kiintopiste", new Shader("kiintopiste_kiiluva"));
         shaderit.put("teksti", new TekstiVäriShader(0));
         shaderit.put("teksti2", new TekstiVäriShader(1));
-        shaderit.put("trippi", new TrippiShader());
-        shaderit.put("testi", new TestiShader());
+        shaderit.put("trippi", new Shader("trippi"));
         shaderit.put("testi2", new Shader("testi2"));
+        shaderit.put("pelaaja_staattinen", new Shader("staattinen"));
+        shaderit.put("pelaaja_normaali", new Shader("shader"));
+        shaderit.put("pelaaja_käyttövinkit", new Shader("shader"));
+        shaderit.put("hud_normaali", new Shader("shader"));
+        shaderit.put("hud_staattinen", new Shader("staattinen"));
+        shaderit.put("hud_ostoslista", new Shader("shader"));
+        shaderit.put("hud_tavoite", new Shader("shader"));
+        shaderit.put("tausta", new Shader("shader"));
+        shaderit.put("maailma3d_teksti", new Shader("shader"));
+        shaderit.put("kehittäjät_teksti", new Shader("shader"));
+        shaderit.put("kehittäjät_otsikko", new Shader("shader"));
+        shaderit.put("kehittäjät_teksti3d", new Shader("shader"));
+        shaderit.put("octgrams", new Shader("ladatut/octgrams"));
+        shaderit.put("melt", new Shader("ladatut/melt"));
     }
 
     public static void lataaÄänet() {

@@ -1,5 +1,6 @@
 package keimo.seikkailupeli.äänet;
 
+import keimo.keimoengine.äänet.MidiToistin;
 import keimo.keimoengine.äänet.PeliääniToistin;
 import keimo.seikkailupeli.PelinAsetukset;
 import keimo.seikkailupeli.assets.Assets;
@@ -127,6 +128,7 @@ public class Musat {
     public static void suljeMusa() {
         synchronized(äänisäikeenLukko) {
             nytSoi = null;
+            MidiToistin.suljeMusat();
             PeliääniToistin.suljeMusa();
         }
     }
@@ -134,6 +136,7 @@ public class Musat {
     public static void asetaMusanVolyymi(double volyymi) {
         synchronized(äänisäikeenLukko) {
             PelinAsetukset.musaVolyymi = volyymi;
+            MidiToistin.asetaVolyymi(volyymi);
             PeliääniToistin.asetaMusanVolyymi(volyymi);
         }
     }

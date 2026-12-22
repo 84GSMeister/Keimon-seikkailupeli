@@ -17,9 +17,9 @@ import org.joml.Vector4f;
 
 public class KehittäjäRuutu {
 
-    private static Shader tekstiShader = new Shader("shader");
-    private static Shader otsikkoShader = new Shader("shader");
-    private static Shader teksti3dShader = new Shader("shader");
+    private static Shader tekstiShader = Assets.annaShader("kehittäjät_teksti");
+    private static Shader otsikkoShader = Assets.annaShader("kehittäjät_otsikko");
+    private static Shader teksti3dShader = Assets.annaShader("kehittäjät_teksti3d");
     private static int tekstienMäärä = 10;
     private static Renderöitävä otsikkoTekstuuri = Assets.annaTekstuuri("menu_main_kehittäjät");
     private static Transform3D transformOtsikko = new Transform3D();

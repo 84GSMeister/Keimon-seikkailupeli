@@ -24,17 +24,7 @@ public class Vartija extends Vihollinen {
         super.vahingoita(määrä);
     }
 
-    public String katso() {
-        if (!onkoKukistettu()) {
-            return "Voi ei! Se on ilkeä vihollinen";
-        }
-        else {
-            return "Vihollinen on kukistettu ja nyt täysin harmiton.";
-        }
-    }
-
     public void päivitäLisäOminaisuudet(LiikeTapa liikeTapa) {
-        //this.lisäOminaisuuksia = true;
         this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("liiketapa="));
         this.lisäOminaisuudet.add("liiketapa=" + liikeTapa);
         this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("näköalue1="));
@@ -43,47 +33,55 @@ public class Vartija extends Vihollinen {
         this.lisäOminaisuudet.add("näköalue2=" + x2 + "_" + y2);
     }
 
+    @Override
     public String annaNimiSijamuodossa(String sijamuoto) {
         switch (sijamuoto) {
-            case "nominatiivi": return "Vartija";
-            case "genetiivi": return "Vartijan";
-            case "esiivi": return "Vartijana";
-            case "partitiivi": return "Vartijaa";
+            case "nominatiivi":  return "Vartija";
+            case "genetiivi":    return "Vartijan";
+            case "esiivi":       return "Vartijana";
+            case "partitiivi":   return "Vartijaa";
             case "translatiivi": return "Vartijaksi";
-            case "inessiivi": return "Vartijassa";
-            case "elatiivi": return "Vartijasta";
-            case "illatiivi": return "Vartijaan";
-            case "adessiivi": return "Vartijalla";
-            case "ablatiivi": return "Vartijalta";
-            case "allatiivi": return "Vartijalle";
-            default: return "Vartija";
+            case "inessiivi":    return "Vartijassa";
+            case "elatiivi":     return "Vartijasta";
+            case "illatiivi":    return "Vartijaan";
+            case "adessiivi":    return "Vartijalla";
+            case "ablatiivi":    return "Vartijalta";
+            case "allatiivi":    return "Vartijalle";
+            default:             return "Vartija";
         }
     }
 
     @Override
-    public void valitseKuvake() {
+    public void valitseTekstuuri() {
+        // if (this.liikkuu) {
+        //     this.tekstuuri = onTekstuuri;
+        //     switch (this.suuntaVasenOikea) {
+        //         case VASEN:
+        //             this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_on.gif";
+        //         break;
+        //         case OIKEA:
+        //             this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_on.gif";    
+        //         break;
+        //     }
+        // }
+        // else {
+        //     this.tekstuuri = offTekstuuri;
+        //     switch (this.suuntaVasenOikea) {
+        //         case VASEN:
+        //             this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_off.png";
+        //         break;
+        //         case OIKEA:
+        //             this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_off.png";
+        //         break;
+        //     }
+        // }
         if (this.liikkuu) {
             this.tekstuuri = onTekstuuri;
-            switch (this.suuntaVasenOikea) {
-                case VASEN:
-                    this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_on.gif";
-                break;
-                case OIKEA:
-                    this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_on.gif";    
-                break;
-            }
         }
         else {
             this.tekstuuri = offTekstuuri;
-            switch (this.suuntaVasenOikea) {
-                case VASEN:
-                    this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_off.png";
-                break;
-                case OIKEA:
-                    this.tiedostonNimi = "tiedostot/kuvat/npc/vartija_off.png";
-                break;
-            }
         }
+        super.valitseTekstuuri();
     }
 
     public Vartija(int sijX, int sijY, ArrayList<String> ominaisuusLista) {

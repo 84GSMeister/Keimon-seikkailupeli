@@ -7,6 +7,7 @@ import keimo.seikkailupeli.assets.PeliTiedosto;
 import keimo.seikkailupeli.assets.TavoiteLista;
 import keimo.seikkailupeli.assets.huone.Huone;
 import keimo.seikkailupeli.assets.huone.HuoneLista;
+import keimo.seikkailupeli.gui.hud.HUD;
 import keimo.seikkailupeli.gui.toimintoIkkunat.YhdistämisIkkuna;
 import keimo.seikkailupeli.io.SyöteYhdistetty;
 import keimo.seikkailupeli.kenttä.Maailma;
@@ -66,7 +67,7 @@ public class Peli {
     public static Object grafiikanLatausLukko = new Object();
     public static boolean peliLäpäisty = false;
     public static boolean peliKäynnissä = true;
-    public static boolean vaatiiUudelleenkäynnistyksen = false;
+    //public static boolean vaatiiUudelleenkäynnistyksen = false;
     public static Esine valittuEsine;
     public static int esineValInt = 0;
     public static int yhdistettäväTavarapaikka = -1;
@@ -108,7 +109,7 @@ public class Peli {
 		LOPPURUUTU,
         EDITORIRUUTU,
         EDITORIRUUTU_VARMISTUS,
-        VIRHERUUTU;
+        SIMULAATIORUUTU;
 	}
 	public static Ruudut aktiivinenRuutu;
 
@@ -159,6 +160,7 @@ public class Peli {
             for (int i = 0; i < Pelaaja.esineet.length; i++) {
                 if (Pelaaja.esineet[i] == null) {
                     Pelaaja.esineet[i] = (Esine)annaObjektiKenttä()[x][y];
+                    HUD.keräysAnimaatio(i, Pelaaja.esineet[i].annaTekstuuri());
                     Äänet.toistaSFX("Kerää", true);
                     break;
                 }
@@ -444,6 +446,7 @@ public class Peli {
                 }
                 else if (annaObjektiKenttä()[Pelaaja.sijX][Pelaaja.sijY] instanceof Kerättävä) {
                     Kerättävä k = (Kerättävä)annaObjektiKenttä()[Pelaaja.sijX][Pelaaja.sijY];
+                    HUD.luoKerätävänKeräysAnimaatio(k);
                     k.kerää();
                     annaObjektiKenttä()[Pelaaja.sijX][Pelaaja.sijY] = null;
                 }

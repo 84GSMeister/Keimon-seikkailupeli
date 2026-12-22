@@ -2,8 +2,7 @@ package keimo.seikkailupeli.ruudut.asetusRuudut;
 
 import keimo.keimoengine.fontit.Väri;
 import keimo.keimoengine.grafiikat.Renderöitävä;
-import keimo.keimoengine.grafiikat.Teksti;
-import keimo.keimoengine.grafiikat.guikomponentit.StaattinenRenderöinti;
+import keimo.keimoengine.grafiikat.guikomponentit.TekstiKomponentti;
 import keimo.keimoengine.grafiikat.guikomponentit.MenuKomponentti;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
@@ -29,7 +28,8 @@ public class AsetusRuutu {
     private static Renderöitävä hyväksyTekstuuri = Assets.annaTekstuuri("menu_asetukset_takaisin");
     private static MenuKomponentti otsikkoLabel = new MenuKomponentti(1, 1f/8f, 0, 0.75f, otsikkoTekstuuri);
     private static MenuKomponentti osoitinLabel = new MenuKomponentti(1f/10f, 1f/10f, -0.6f, 0, osoitinKuvake, 10, 0, 0);
-    private static Renderöitävä[] asetusTekstit;
+    private static TekstiKomponentti[] asetusTekstit;
+    private static MenuKomponentti hyväksyLabel = new MenuKomponentti(1f/2f, 1f/15f, 0, -11f/20f, hyväksyTekstuuri);
     public static boolean grafiikatAlustettu = false;
     
     public static boolean pelissä = false;
@@ -53,12 +53,11 @@ public class AsetusRuutu {
 
     public static void alustaGrafiikat() {
         if (!grafiikatAlustettu) {
-            asetusTekstit = new Renderöitävä[] {
-                new Teksti("Grafiikka", Väri.white, 400, 48),
-                new Teksti("Ääni", Väri.white, 400, 48),
-                new Teksti("Peli", Väri.white,400, 48),
-                new Teksti("Ohjaimet", Väri.white,400, 48),
-                hyväksyTekstuuri,
+            asetusTekstit = new TekstiKomponentti[] {
+                new TekstiKomponentti(1f/2f, 1f/15f, 0, 9f/20f, "Grafiikka", Väri.valkoinen),
+                new TekstiKomponentti(1f/2f, 1f/15f, 0, 5f/20f, "Ääni", Väri.valkoinen),
+                new TekstiKomponentti(1f/2f, 1f/15f, 0, 1f/20f, "Peli", Väri.valkoinen),
+                new TekstiKomponentti(1f/2f, 1f/15f, 0, -3f/20f, "Ohjaimet", Väri.valkoinen),
             };
             GrafiikkaTestiValikko.alustaGrafiikat();
             ÄäniTestiValikko.alustaGrafiikat();
@@ -176,10 +175,16 @@ public class AsetusRuutu {
                 osoitinLabel.muutaOffsetY(-1f/7.5f + (float)((2-valinta) + (valinta == asetustenMäärä-1 ? 0 : 1)) * (1f/5f));
                 osoitinLabel.renderöiPyörivä(shader, window);
 
-                for (int i = 0; i < asetustenMäärä; i++) {
-                    float offsetY = -1f/7.5f + ((2-i) + (i == asetustenMäärä-1 ? 0 : 1)) * (1f/5f);
-                    StaattinenRenderöinti.renderöiKomponenttiJaSkaalaa(shader, asetusTekstit[i], window, 1f/2f, 1f/15f, 1, 0, offsetY, 0);
+                // for (int i = 0; i < asetustenMäärä; i++) {
+                //     float offsetY = -1f/7.5f + ((2-i) + (i == asetustenMäärä-1 ? 0 : 1)) * (1f/5f);
+                //     StaattinenRenderöinti.renderöiKomponenttiJaSkaalaa(shader, asetusTekstit[i], window, 1f/2f, 1f/15f, 1, 0, offsetY, 0);
+                // }
+                for (TekstiKomponentti tk : asetusTekstit) {
+                    tk.renderöiAlkuTeksti(window, true);
+                    //tk.renderöiTeksti("Asetus", window, 0, 1, Väri.valkoinen);
                 }
+                shader.bind();
+                hyväksyLabel.renderöi(shader, window);
             }
             case GRAFIIKKA -> {
                 GrafiikkaAsetusRuutu.render(shader, window);

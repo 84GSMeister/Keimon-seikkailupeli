@@ -22,13 +22,15 @@ import java.util.ArrayList;
 public class Dialogit {
 
     public static Renderöitävä dialogiKuvake = Assets.annaDialogiTekstuuri("vakio");
-    public static Teksti dialogiTeksti;
+    //public static Teksti dialogiTeksti;
+    //public static TekstiAWT2 dialogiTeksti;
     public static Teksti dialogiNimi;
     public static Renderöitävä vakiokuva = Assets.annaDialogiTekstuuri("vakio");
     
 
     public static void luoTekstuurit() {
-        dialogiTeksti = new Teksti("teksti", Väri.black, 1500, 224, KeimoFontit.fontti_keimo_36, false);
+        //dialogiTeksti = new Teksti("teksti", Väri.black, 500, 80, KeimoFontit.fontti_keimo_12, false);
+        //dialogiTeksti = new TekstiAWT2();
         dialogiNimi = new Teksti("nimi", 1500, 48);
     }
 
@@ -66,7 +68,7 @@ public class Dialogit {
     public static boolean useitaRuutuja = false;
     public static boolean äläSuljeNuolilla = false;
     public static String valintaTulossa = null;
-    static String tulostettavaTeksti;
+    public static String tulostettavaTeksti;
 
     public static void avaaPitkäDialogiRuutu(String vuoropuheRuudunTunniste) {
         if (PitkätDialogit.luoYksityiskohtainenVuoropuheRuutu(vuoropuheRuudunTunniste)) {
@@ -101,7 +103,7 @@ public class Dialogit {
             PitkätDialogit.siirrySeuraavaanDialogiRuutuun(PitkätDialogit.dialoginPituus - dialogiaJäljellä + 1);
         }
         else if (valintaTulossa != null) {
-            VuoropuheDialogiPätkä vdp = Peli.peliTiedosto.annaDialogiKartta().get(valintaTulossa);
+            VuoropuheDialogiPätkä vdp = Peli.peliTiedosto.etsiDialogi(valintaTulossa);
             if (vdp != null) {
                 if (vdp.onkoValinta()) {
                     DialogiValintaIkkuna.avaaToimintoIkkuna(valintaTulossa);
@@ -147,7 +149,8 @@ public class Dialogit {
 
     public static void renderöiDialogiTeksti() {
         dialogiNimi.päivitäTeksti(dialogiNimiString);
-        dialogiTeksti.päivitäTeksti(tulostettavaTeksti, 3);
+        //dialogiTeksti.päivitäTeksti(tulostettavaTeksti, 3);
+        //dialogiTeksti.renderöiTeksti(tulostettavaTeksti, 30, null, null);
     }
 
     /**
@@ -235,9 +238,9 @@ public class Dialogit {
             if (vuoropuheRuudunTunniste != null) {
                 useitaRuutuja = true;
                 vuoropuheTunniste = vuoropuheRuudunTunniste;
-                // Hae dialogia dialogikartasta (kst-tiedostossa)
-                if (Peli.peliTiedosto.annaDialogiKartta().containsKey(vuoropuheRuudunTunniste)) {
-                    VuoropuheDialogiPätkä dp = Peli.peliTiedosto.annaDialogiKartta().get(vuoropuheRuudunTunniste);
+                if (Peli.peliTiedosto.etsiDialogi(vuoropuheRuudunTunniste) != null) {
+                    // Hae dialogia dialogikartasta (kst-tiedostossa)
+                    VuoropuheDialogiPätkä dp = Peli.peliTiedosto.etsiDialogi(vuoropuheRuudunTunniste);
                     if (dp != null) {
                         dialogiaJäljellä = dp.annaPituus();
                         dialoginPituus = dp.annaPituus();
@@ -303,7 +306,7 @@ public class Dialogit {
                             dialogiPuhujat[3] = "ASS-Market kassa";
                         return true;
                         case null, default:
-                            Dialogit.avaaDialogi("Dialogia ei löytynyt. Objekti on määritetty avaamaan dialogi " + "\"" + vuoropuheRuudunTunniste + "\"" + ", jota ei löytynyt dialogikartasta eikä vakiodialogivalikoimasta. Onkohan kst-tiedostoa menty käpälöimään muuten kuin pelinsisäisellä editorilla? :(", "Dialogia ei löytynyt");
+                            Dialogit.avaaDialogi("Dialogia \"" + vuoropuheRuudunTunniste + "\" ei löytynyt dialogikartasta eikä vakiodialogivalikoimasta. Onkohan kst-tiedostoa menty käpälöimään muuten kuin pelinsisäisellä editorilla? :(", "Dialogia ei löytynyt");
                         return false;
                     }
                 }

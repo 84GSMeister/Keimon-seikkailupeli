@@ -36,8 +36,8 @@ public class TarinaRuutu {
         klikkaustenMäärä = 0;
         tarinanKuvat.clear();
         tarinanTekstit.clear();
-        if (Peli.peliTiedosto.annaTarinaKartta() != null && Peli.peliTiedosto.annaTarinaKartta().containsKey(tarinanTunniste)) {
-            TarinaPätkä tp = Peli.peliTiedosto.annaTarinaKartta().get(tarinanTunniste);
+        if (Peli.peliTiedosto.annaTarinaKartta() != null && Peli.peliTiedosto.etsiTarina(tarinanTunniste) != null) {
+            TarinaPätkä tp = Peli.peliTiedosto.etsiTarina(tarinanTunniste);
             tarinanPituusRuutuina = tp.annaPituus();
             for (int i = 0; i < tp.annaPituus(); i++) {
                 try {
@@ -53,20 +53,16 @@ public class TarinaRuutu {
             for (int i = 0; i < tp.annaPituus(); i++) {
                 try {
                     String s = tp.annaKuvatiedostot()[i];
-                    // if (s.endsWith(".gif")) tarinanKuvat.add(new Animaatio(s));
-                    // else tarinanKuvat.add(new Tekstuuri(s));
                     tarinanKuvat.add(Assets.annaTarinaTekstuuri(s));
                 }
                 catch (NullPointerException | IndexOutOfBoundsException e) {
                     e.printStackTrace();
-                    //tarinanKuvat.add(new Tekstuuri("tiedostot/kuvat/tarina/tarina_placeholder.png"));
                     tarinanKuvat.add(Assets.annaTarinaTekstuuri("vakio"));
                 }
             }
         }
         else {
             tarinanTekstit.add("Ei voitu ladata tarinapätkää " + "\"" + tarinanTunniste + "\"" + "\n" + "Onkohan default.kst-tiedosto vioittunut?");
-            //tarinanKuvat.add(new Tekstuuri("tiedostot/kuvat/tarina/tarina_placeholder.png"));
             tarinanKuvat.add(Assets.annaTarinaTekstuuri("vakio"));
         }
         if (tarinanTunniste.equals("alku")) Musat.toistaPeliMusa("tarina");

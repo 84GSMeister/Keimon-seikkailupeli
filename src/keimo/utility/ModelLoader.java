@@ -18,10 +18,6 @@ import static org.lwjgl.assimp.Assimp.*;
 
 public class ModelLoader {
 
-    private ModelLoader() {
-        // Utility class
-    }
-
     public static Model3D loadModel(String modelId, String modelPath, float skaala, boolean käännäYZ, TextureCache textureCache) {
         return loadModel(modelId, modelPath, skaala, käännäYZ, textureCache, aiProcess_GenSmoothNormals | aiProcess_JoinIdenticalVertices |
                 aiProcess_Triangulate | aiProcess_FixInfacingNormals | aiProcess_CalcTangentSpace | aiProcess_LimitBoneWeights |

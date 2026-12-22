@@ -1,6 +1,5 @@
 package keimo.seikkailupeli.io;
 
-import keimo.keimoengine.io.Input;
 import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.Peli.Ruudut;
 import keimo.seikkailupeli.ruudut.asetusRuudut.AsetusRuutu;
@@ -13,11 +12,9 @@ import javax.sound.midi.*;
 class MidiInputReceiver implements Receiver {
 
     private String name;
-    private Input input;
 
-    public MidiInputReceiver(String name, Input input) {
+    public MidiInputReceiver(String name) {
         this.name = name;
-        this.input = input;
     }
 
     @Override
@@ -45,7 +42,7 @@ class MidiInputReceiver implements Receiver {
 
     private void toistaMidi(int midiEvent, int midiNuotti, int voimakkuus) {
         try {
-            Sequencer sequencer = input.getMidiSequencer();
+            Sequencer sequencer = MidiSystem.getSequencer();
             Sequence sequence = new Sequence(Sequence.PPQ, 24, 1);
             Track track1 = sequence.createTrack();
 
@@ -64,7 +61,7 @@ class MidiInputReceiver implements Receiver {
             sequencer.start();
 
         }
-        catch (InvalidMidiDataException e) {
+        catch (InvalidMidiDataException | MidiUnavailableException e) {
             e.printStackTrace();
         }
     }

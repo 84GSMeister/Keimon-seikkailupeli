@@ -5,7 +5,7 @@ import keimo.seikkailupeli.toiminnot.Dialogit;
 
 import java.util.ArrayList;
 
-public class Kuuhahmo3 extends NPC_KenttäKohde{
+public class Kuuhahmo3 extends NPC_KenttäKohde {
     
     public Kuuhahmo3(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);

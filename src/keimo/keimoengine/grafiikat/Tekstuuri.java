@@ -17,7 +17,9 @@ import static org.lwjgl.stb.STBImage.*;
 
 /**
  * Tekstuuri-luokka hoitaa tekstuurien lataamisen ja käsittelyn OpenGL:lle.
- * Jos tekstuurin lataaminen epäonnistuu, luodaan vakiotekstuuri, joka on magentan ja mustan ruudukkokuvio.
+ * Tuetut tiedostotyypit: PNG, JPG, BMP, GIF*
+ * <br><br>
+ * *Huom. Jos lataat GIF-tiedoston, siitä tulee staattinen kuva. Jos haluat luoda animoidun GIF:in, ks. Animaatio-luokka.
  */
 
 public class Tekstuuri extends Renderöitävä {
@@ -38,14 +40,18 @@ public class Tekstuuri extends Renderöitävä {
 
             if (Thread.currentThread().getName().equals("Keimo Engine -Renderöintisäie")) {
                 luoTekstuuri(leveys, korkeus, buf, GL_NEAREST);
+                stbi_image_free(buf);
             }
-            else throw new VääräSäieException();
-            stbi_image_free(buf);
+            else {
+                stbi_image_free(buf);
+                throw new VääräSäieException();
+            }
         }
         catch (VääräSäieException e) {
             String säieNimi = Thread.currentThread().getName();
             System.out.println("Tekstuurin luonti epäonnistui. " + säieNimi + " ei voi luoda graafisia objekteja. Tekstuuri: " + tiedostoNimi);
             e.printStackTrace();
+            luoVakioTekstuuri();
         }
         catch (Exception e) {
             e.printStackTrace();

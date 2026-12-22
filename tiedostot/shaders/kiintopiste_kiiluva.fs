@@ -10,5 +10,7 @@ uniform vec4       himmennys;
 
 void main() {
 	vec4 fadeColor = vec4(fade, fade, fade, 0);
-	gl_FragColor = texture2D(sampler, tex_coords) + addcolor - subcolor - himmennys - fadeColor;
+	float vari = 0.5*abs(sin(time*2));
+	vec4 kiiluvaVari = vec4(vari, vari, vari, 0);
+	gl_FragColor = texture2D(sampler, tex_coords) + addcolor - subcolor - himmennys - fadeColor + 0.75*kiiluvaVari;
 }

@@ -1,14 +1,14 @@
 package keimo.keimoengine.io;
 
+import keimo.keimoengine.KeimoEngine;
+
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.util.ArrayList;
-import javax.sound.midi.*;
 
 import static org.lwjgl.glfw.GLFW.*;
 
 public abstract class Input {
-    private long window;
+    private long windowHandle;
     private boolean[] keys;
     private int[] keyPresses;
     private boolean[] mouseButtons;
@@ -40,11 +40,11 @@ public abstract class Input {
     protected static final int NÄPPÄIN_SELECT = GLFW_JOYSTICK_7;
     protected static final int ANALOG_L_CLICK = GLFW_JOYSTICK_9;
     protected static final int ANALOG_R_CLICK = GLFW_JOYSTICK_10;
-    protected static final int DPAD_NEUTRAALI = 0;
-    protected static final int DPAD_YLÖS = 1;
-    protected static final int DPAD_OIKEA = 2;
-    protected static final int DPAD_ALAS = 4;
-    protected static final int DPAD_VASEN = 8;
+    protected static final int DPAD_NEUTRAALI = GLFW_HAT_CENTERED;
+    protected static final int DPAD_YLÖS = GLFW_HAT_UP;
+    protected static final int DPAD_OIKEA = GLFW_HAT_RIGHT;
+    protected static final int DPAD_ALAS = GLFW_HAT_DOWN;
+    protected static final int DPAD_VASEN = GLFW_HAT_LEFT;
     protected static final int DPAD_YLÄVASEN = GLFW_HAT_LEFT | GLFW_HAT_UP;
     protected static final int DPAD_YLÄOIKEA = GLFW_HAT_RIGHT | GLFW_HAT_UP;
     protected static final int DPAD_ALAVASEN = GLFW_HAT_LEFT | GLFW_HAT_DOWN;
@@ -60,11 +60,7 @@ public abstract class Input {
     protected static final int TRIGGERI_VASEN = 8;
     protected static final int TRIGGERI_OIKEA = 9;
 
-    private static ArrayList<MidiDevice> midiLaitteet = new ArrayList<MidiDevice>();
-    protected static Sequencer sequencer;
-
-    public Input(long window) {
-        this.window = window;
+    public Input() {
         this.keys = new boolean[GLFW_KEY_LAST];
         for (int i = 0; i < GLFW_KEY_LAST; i++) {
             keys[i] = false;
@@ -95,8 +91,12 @@ public abstract class Input {
         }
     }
 
+    public void asetaIkkuna(long windowHandle) {
+        this.windowHandle = windowHandle;
+    }
+
     public boolean isKeyDown(int key) {
-        return glfwGetKey(window, key) == 1;
+        return glfwGetKey(windowHandle, key) == 1;
     }
 
     public boolean isKeyPressed(int key) {
@@ -118,7 +118,7 @@ public abstract class Input {
     }
 
     public boolean isMouseButtonDown(int button) {
-        return glfwGetMouseButton(window, button) == 1;
+        return glfwGetMouseButton(windowHandle, button) == 1;
     }
 
     public boolean isMouseButtonPressed(int button) {
@@ -386,13 +386,21 @@ public abstract class Input {
         }
     }
 
+    public void tarkistaSyöteVakio() {
+        if (KeimoEngine.pääsäikeenVirhe) {
+            if (isKeyPressed(GLFW_KEY_F1)) {
+                KeimoEngine.vaatiiUudelleenkäynnistyksen = true;
+                KeimoEngine.pääsäikeenVirhe = false;
+            }
+            else if (isKeyPressed(GLFW_KEY_F11)) {
+                KeimoEngine.window.setFullscreen(!KeimoEngine.window.isFullscreen(), false);
+            }
+            else if (isKeyPressed(GLFW_KEY_ESCAPE)) {
+                System.exit(1);
+            }
+        }
+        else tarkistaSyöte();
+    }
+
     public abstract void tarkistaSyöte();
-
-    public ArrayList<MidiDevice> annaMidiLaitteet() {
-        return midiLaitteet;
-    }
-
-    public Sequencer getMidiSequencer() {
-        return sequencer;
-    }
 }

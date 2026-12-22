@@ -14,6 +14,7 @@ import keimo.seikkailupeli.objektit.Suunnallinen;
 import keimo.seikkailupeli.objektit.Suunnallinen.Suunta;
 import keimo.seikkailupeli.objektit.entityt.Entity;
 import keimo.seikkailupeli.objektit.kenttäkohteet.KenttäKohde;
+import keimo.seikkailupeli.objektit.kenttäkohteet.VisuaalinenObjekti;
 import keimo.seikkailupeli.objektit.maastot.Maasto;
 import keimo.seikkailupeli.ruudut.editori.EditoriRuutu;
 
@@ -21,10 +22,6 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 public class YläpalkkiKenttä {
-
-    private static Teksti otsikkoTeksti;
-    private static LabelKomponentti otsikko = new LabelKomponentti(0.5f, 0.05f, 0.25f, 0.95f, otsikkoTeksti);
-    
     private static Teksti valitunEsineenNimiTeksti;
     private static Teksti valitunMaastonKuvaTeksti;
     private static Renderöitävä kopioituTekstuuri = Assets.annaTekstuuri("editori_kopioi_ominaisuudet");
@@ -32,7 +29,7 @@ public class YläpalkkiKenttä {
     private static Renderöitävä objektinPeilausValittuKuvake = Assets.annaTekstuuri("editori_valittu");
     private static Renderöitävä valitunEsineenTekstuuri;
 
-    private static Nappi valitunEsineenTekstuuriNappi = new Nappi(0.05f, 0.1f, -0.35f, 0.85f, valitunEsineenTekstuuri, new TooltipTeksti("Valitse objekti"));
+    private static Nappi valitunEsineenTekstuuriNappi = new Nappi(0.05f, 0.075f, -0.35f, 0.81f, valitunEsineenTekstuuri, new TooltipTeksti("Valitse objekti"));
     private static LabelKomponentti kopioituTekstuuriLabel = new LabelKomponentti(0.0125f, 0.025f, -0.300f, 0.775f, kopioituTekstuuri);
 
     private static Nappi käännäObjektiaNappi = new Nappi(0.025f, 0.05f, 0f, 0.8f, Assets.annaTekstuuri("editori_objekti_kääntö"), new TooltipTeksti("Käännä objektia"));
@@ -43,9 +40,7 @@ public class YläpalkkiKenttä {
     private static LabelKomponentti objektinPeilausYLabel = new LabelKomponentti(0.025f, 0.05f, 0.2f, 0.8f, objektinPeilausValittuKuvake);
     
     protected static void alustaGrafiikat() {
-        otsikkoTeksti = new Teksti("Kenttä", Väri.white, 400, 48);
-        otsikko.päivitäSisältö(otsikkoTeksti);
-        valitunEsineenNimiTeksti = new Teksti("Valitse esine", Väri.magenta, 1200, 36);
+        valitunEsineenNimiTeksti = new Teksti("Valitse esine", Väri.magenta, 400, 36);
         valitunMaastonKuvaTeksti = new Teksti("", Väri.blue, 1200, 36);
         objektinKääntöAsteetTeksti = new Teksti("" + EditoriRuutu.kääntöAsteet, Väri.orange, 100, 36);
         objektinKääntöAsteetLabel.päivitäSisältö(objektinKääntöAsteetTeksti);
@@ -79,23 +74,24 @@ public class YläpalkkiKenttä {
 
     public static void asetaValittuObjekti(PeliObjekti objekti) {
         if (objekti != null) {
-            if (objekti instanceof KenttäKohde || objekti instanceof Entity) {
-                valitunEsineenTekstuuri = objekti.annaTekstuuri();
+            if (objekti instanceof Maasto) {
+                valitunEsineenTekstuuri = Assets.annaTileTekstuuri(((Maasto)objekti).annaTekstuurinNimi());
             }
-            else if (objekti instanceof Maasto) {
-                valitunEsineenTekstuuri = Assets.annaTileTekstuurit().get(((Maasto)objekti).annaTekstuurinNimi());
+            else if (objekti instanceof VisuaalinenObjekti) {
+                valitunEsineenTekstuuri = Assets.annaKoristeEsineTekstuuri(((VisuaalinenObjekti)objekti).annaTekstuurinNimi());
+            } 
+            else if (objekti instanceof KenttäKohde || objekti instanceof Entity) {
+                valitunEsineenTekstuuri = objekti.annaTekstuuri();
             }
         }
     }
 
     public static void renderöi(Shader shader, Ikkuna ikkuna) {
         renderöiObjektiValikko(shader, ikkuna);
-        renderöiTooltipTekstit(shader, ikkuna);
+        if (EditoriRuutu.tooltipitNäkyvissä) renderöiTooltipTekstit(shader, ikkuna);
     }
 
     private static void renderöiObjektiValikko(Shader shader, Ikkuna ikkuna) {
-        otsikko.renderöi(shader, ikkuna);
-
         if (valitunEsineenTekstuuri != null) {
             valitunEsineenTekstuuriNappi.päivitäSisältö(valitunEsineenTekstuuri);
             if (EditoriRuutu.valittuEsine instanceof Suunnallinen) {
@@ -115,7 +111,7 @@ public class YläpalkkiKenttä {
             float offsetX = -0.15f, offsetY = 1f - 0.180f;
             valitunEsineenNimiTeksti.bind(0);
             if (EditoriRuutu.valittuEsine != null) {
-                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 4);
+                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 7);
                 if (EditoriRuutu.valittuEsine instanceof Maasto) {
                     valitunMaastonKuvaTeksti.päivitäTeksti(((Maasto)EditoriRuutu.valittuEsine).annaKuvanTiedostoNimi(), 1, 10);
                 }
@@ -127,20 +123,28 @@ public class YläpalkkiKenttä {
             valitunMaastonKuvaTeksti.bind(0);
             renderöiKomponentti(shader, valitunMaastonKuvaTeksti, ikkuna, scaleX, scaleY, 1, offsetX, offsetY, 0);
         }
-        else if (EditoriRuutu.valittuEsine instanceof KenttäKohde) {
-            float scaleX = 0.125f, scaleY = 0.025f;
-            float offsetX = -0.15f, offsetY = 1f - 0.190f;
+        else if (EditoriRuutu.valittuEsine instanceof VisuaalinenObjekti) {
+            float scaleX = 0.125f, scaleY = 0.0125f;
+            float offsetX = -0.15f, offsetY = 1f - 0.180f;
+            valitunEsineenNimiTeksti.bind(0);
             if (EditoriRuutu.valittuEsine != null) {
-                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 4);
-                valitunEsineenNimiTeksti.bind(0);
+                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 7);
+                if (EditoriRuutu.valittuEsine instanceof VisuaalinenObjekti) {
+                    valitunMaastonKuvaTeksti.päivitäTeksti(((VisuaalinenObjekti)EditoriRuutu.valittuEsine).annaKuvanTiedostoNimi(), 1, 10);
+                }
             }
             renderöiKomponentti(shader, valitunEsineenNimiTeksti, ikkuna, scaleX, scaleY, 1, offsetX, offsetY, 0);
+            
+            scaleX = 0.125f; scaleY = 0.0125f;
+            offsetX = -0.15f; offsetY = 1f - 0.220f;
+            valitunMaastonKuvaTeksti.bind(0);
+            renderöiKomponentti(shader, valitunMaastonKuvaTeksti, ikkuna, scaleX, scaleY, 1, offsetX, offsetY, 0);
         }
         else {
             float scaleX = 0.125f, scaleY = 0.025f;
             float offsetX = -0.15f, offsetY = 1f - 0.190f;
             if (EditoriRuutu.valittuEsine != null) {
-                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 4);
+                valitunEsineenNimiTeksti.päivitäTeksti(EditoriRuutu.valittuEsine.annaNimi(), 1, 7);
                 valitunEsineenNimiTeksti.bind(0);
             }
             renderöiKomponentti(shader, valitunEsineenNimiTeksti, ikkuna, scaleX, scaleY, 1, offsetX, offsetY, 0);

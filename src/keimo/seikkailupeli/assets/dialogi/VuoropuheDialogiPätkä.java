@@ -1,7 +1,9 @@
 package keimo.seikkailupeli.assets.dialogi;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class VuoropuheDialogiPätkä {
 
@@ -87,6 +89,25 @@ public class VuoropuheDialogiPätkä {
         }
         dialogiKuvienTiedostoNimet = dialogiKuvatUusi;
         dialoginPituus--;
+    }
+
+    public void päivitäValinta(boolean valinta) {
+        this.valinta = valinta;
+    }
+
+    public void päivitäId(int uusiId) {
+        this.id = uusiId;
+    }
+
+    public void lisääVaihtoehto(String vaihtoehto, String triggeri, String kohde) {
+        ArrayList<String> vaihtoehtoLista = new ArrayList<>(List.of(valinnanVaihtoehdot));
+        vaihtoehtoLista.add(vaihtoehto);
+        int vaihtoehtoja = vaihtoehtoLista.size();
+        String[] uudetValinnanVaihtoehdot = new String[vaihtoehtoja];
+        for (int i = 0; i < vaihtoehtoja; i++) {
+            uudetValinnanVaihtoehdot[i] = vaihtoehtoLista.get(i);
+        }
+        valinnanVaihtoehdot = uudetValinnanVaihtoehdot;
     }
 
     public String[] annaKuvienTiedostoNimet() {

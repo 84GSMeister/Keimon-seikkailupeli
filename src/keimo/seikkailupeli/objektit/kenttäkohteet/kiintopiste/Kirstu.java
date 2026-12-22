@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 public final class Kirstu extends Säiliö {
 
-    boolean avattu;
+    private boolean avattu;
 
     public Kirstu(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);

@@ -154,24 +154,10 @@ public class MinipeliIkkunaTetris {
 
     public static void renderöiKehys(Ikkuna window, Shader peliShader1) {
         alustaGrafiikat();
-        // if (peliShader == null) peliShader = peliShader1;
-        // float ruudunLeveys = window.getWidth();
-        // float ruudunKorkeus = window.getHeight();
-        // float scaleX = ruudunLeveys/3f;
-        // float scaleY = ruudunKorkeus/2.4f;
-        // float offsetY = ruudunKorkeus/12f;
         if (siirtymä < 1) siirtymä += 0.05;
         peliShader1.bind();
         peliShader1.setUniform("color", new Vector4f(1f, 1f, 1f, 1f));
         peliShader1.setUniform("addcolor", new Vector4f(0, 0, 0, 1));
-
-        // Matrix4f matKehys = new Matrix4f();
-        // window.getView().scale(1, matKehys);
-        // matKehys.translate(0, - offsetY, 0);
-        // matKehys.scale(scaleX * siirtymä, scaleY * siirtymä, 0);
-        // peliShader.asetaSijainti(matKehys);
-        // kehysTekstuuri.bind(0);
-        // Assets.getModel().render();
 
         kehysKomponentti.muutaKokoa(2f/3f * siirtymä, 2f/2.4f * siirtymä, 0, -1f/6f);
         kehysKomponentti.renderöi(peliShader1, window);

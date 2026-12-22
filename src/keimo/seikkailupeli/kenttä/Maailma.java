@@ -5,7 +5,6 @@ import keimo.keimoengine.collision.AABB;
 import keimo.keimoengine.collision.Neliö;
 import keimo.keimoengine.grafiikat.*;
 import keimo.keimoengine.grafiikat.objekti2d.Model;
-import keimo.keimoengine.grafiikat.shaderit.EfektiShader;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.*;
 import keimo.seikkailupeli.Peli;
@@ -28,6 +27,10 @@ import keimo.seikkailupeli.objektit.kenttäkohteet.triggeri.Triggeri;
 import keimo.seikkailupeli.objektit.maastot.Maasto;
 import keimo.seikkailupeli.objektit.maastot.Tile;
 
+import static org.lwjgl.opengl.GL11.GL_DEPTH_TEST;
+import static org.lwjgl.opengl.GL11.glDisable;
+import static org.lwjgl.opengl.GL11.glEnable;
+
 import java.util.ArrayList;
 
 import org.joml.Matrix4f;
@@ -39,14 +42,16 @@ public class Maailma {
 	private static int viewY;
     public static ArrayList<Maasto> tilet = new ArrayList<>();
     public static AABB[][] boundingBoxes;
-    private static Shader kiintopisteShader = Assets.annaShader("kiintopiste");
 
     private static Shader vakioShader = Assets.annaShader("vakio");
+    private static Shader kiintopisteShader = Assets.annaShader("kiintopiste");
+
     private static Shader värinvaihtoShaderBaari = Assets.annaShader("värinvaihto");
     private static Shader värinvaihtoShaderBaariSala = Assets.annaShader("värinvaihto2");
     private static Shader trippiShader = Assets.annaShader("trippi");
     private static Shader väriliukuShader = Assets.annaShader("väriliuku");
     private static Shader kuuShader = Assets.annaShader("kuu");
+    private static Shader metsäShader = Assets.annaShader("metsä_pimeä");
     private static Shader testiShader = Assets.annaShader("testi");
 
     private static int scale = 32;
@@ -57,6 +62,7 @@ public class Maailma {
     private static Renderöitävä entityHpPalkkiPunainenTekstuuri = GUITekstuurit.annaTekstuuri("palkki_punainen");
     private static Renderöitävä entityHpPalkkiVihreäTekstuuri = GUITekstuurit.annaTekstuuri("palkki_vihreä");
     private static Renderöitävä shaderPohjaTekstuuri = Assets.annaTekstuuri("shader_kerros");
+    private static Renderöitävä tileHitboxKehysTekstuuri = Assets.annaTekstuuri("tile_hitbox_kehys");
     private static Renderöitävä entityHitboxKehysTekstuuri = Assets.annaTekstuuri("entity_hitbox_kehys");
     private static Renderöitävä objektiHitboxKehysTekstuuri = Assets.annaTekstuuri("objekti_hitbox_kehys");
 	public static float fade = 0f;
@@ -81,7 +87,7 @@ public class Maailma {
         }
     }
 
-    public static void render(Kamera camera, Ikkuna window) {
+    public static void render(Shader perusShader, Kamera camera, Ikkuna window) {
         try {
             tileMäärä = 0; objektiMäärä = 0; entityMäärä = 0;
             int posX = ((int)camera.getPosition().x / (scale * 2));
@@ -169,7 +175,7 @@ public class Maailma {
                 KenttäShaderEfektit.luoKenttäVäriEfekti();
                 KenttäShaderEfektit.renderöiKenttäVäriEfekti(vakioShader);
                 KenttäShaderEfektit.renderöiKenttäVäriEfekti(kiintopisteShader);
-                KenttäShaderEfektit.kimmellysEfekti(kiintopisteShader);
+                kiintopisteShader.loop();
 
                 // Shaderien testaukseen
                 //renderöiShaderEfekti();
@@ -185,12 +191,12 @@ public class Maailma {
                         }
                     }
                 }
-                if (kokoRuutuEfektiShader instanceof EfektiShader) {
-                    EfektiShader efektiShader = (EfektiShader)kokoRuutuEfektiShader;
-                    efektiShader.bind();
-                    efektiShader.asetaFade(fade);
-                    efektiShader.loop();
-                    efektiShader.asetaSijainti(new Matrix4f());
+                // Koko ruudun efekti-shaderin renderöinti taustatekstuurin päälle (harmaa tausta)
+                if (!kokoRuutuEfektiShader.equals(vakioShader)) {
+                    kokoRuutuEfektiShader.bind();
+                    kokoRuutuEfektiShader.asetaFade(fade);
+                    kokoRuutuEfektiShader.loop();
+                    kokoRuutuEfektiShader.asetaSijainti(new Matrix4f());
                     shaderPohjaTekstuuri.bind(0);
                     Assets.getModel().render();
                 }
@@ -267,6 +273,10 @@ public class Maailma {
 		
 		Model model = Assets.getModel(tile.annaKääntöAsteet(), tile.annaXPeilaus(), tile.annaYPeilaus());
 		model.render();
+
+        if (PelinAsetukset.debugTiedot && tile.estääköLiikkumisen(null)) {
+            renderöiHitboxKehys(tile.hitbox, shader, tileHitboxKehysTekstuuri, cameraMatrix);
+        }
 	}
 
     protected static void renderöiIsoLaatta(Tile laatta, int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
@@ -286,11 +296,24 @@ public class Maailma {
 		
 		Model model = Assets.getModel(laatta.annaKääntöAsteet(), laatta.annaXPeilaus(), laatta.annaYPeilaus());
 		model.render();
+
+        if (PelinAsetukset.debugTiedot && laatta.estääköLiikkumisen(null)) {
+            renderöiHitboxKehys(laatta.hitbox, shader, tileHitboxKehysTekstuuri, cameraMatrix);
+        }
 	}
 
     protected static void renderöiEntity(Entity entity, int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
-		if (entity.annaTekstuuri() != null) entity.annaTekstuuri().bind(0);
-		else virheTekstuuri.bind(0);
+        if (entity instanceof NPC) {
+            NPC npc = (NPC)entity;
+            npc.valitseTekstuuri();
+        }
+        if (entity.annaTekstuuriObjekti() != null) {
+            entity.annaTekstuuriObjekti().bind(0);
+        }
+        else if (entity.annaTekstuuri() != null) { 
+            entity.annaTekstuuri().bind(0);
+        }
+        else virheTekstuuri.bind(0);
 
 		Matrix4f entitynSijainti = new Matrix4f().translate(new Vector3f(x * 2f / 64f, y * 2f / 64f, z));
         entitynSijainti.scale(entity.leveys/64f, entity.korkeus/64f, 0);
@@ -313,16 +336,16 @@ public class Maailma {
 		
 		Model model;
 		if (entity instanceof Boss) model = Assets.getModel(entity.suuntaVasenOikea);
-        else model = Assets.getModel(entity.annaSuunta());
+        else model = Assets.getModel(entity.suuntaVasenOikea);
 		model.render();
 
         if (PelinAsetukset.debugTiedot) {
-            renderöiHitboxKehys(entity.hitbox, entityHitboxKehysTekstuuri);
+            renderöiHitboxKehys(entity.hitbox, shader, entityHitboxKehysTekstuuri, cameraMatrix);
         }
 
         if (entity instanceof NPC) {
             NPC npc = (NPC)entity;
-            if (npc.maxHp > 0) {
+            if (npc.maxHp > 0 && npc.hp > 0) {
                 resultMatrix.translate(0, -1f, 0);
                 resultMatrix.scale(1, 0.0625f, 1);
                 shader.asetaSijainti(resultMatrix);
@@ -330,8 +353,8 @@ public class Maailma {
                 Assets.getModel().render();
 
                 float offsetX = (float)npc.hp/(float)npc.maxHp;
+                resultMatrix.translate(-(1f - offsetX), 0, 0);
                 resultMatrix.scale(offsetX, 1, 1);
-                resultMatrix.translate(-(1f - offsetX)*2, 0, 0);
                 shader.asetaSijainti(resultMatrix);
                 entityHpPalkkiVihreäTekstuuri.bind(0);
                 Assets.getModel().render();
@@ -362,11 +385,12 @@ public class Maailma {
             Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
             resultMatrix.mul(objektinSijainti);
             shader.asetaSijainti(resultMatrix);
-            renderöiHitboxKehys(objekti.hitbox, objektiHitboxKehysTekstuuri);
+            renderöiHitboxKehys(objekti.hitbox, shader, objektiHitboxKehysTekstuuri, cameraMatrix);
         }
 	}
 
     protected static void renderöiEsinePyörivä(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
+        glDisable(GL_DEPTH_TEST);
         if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
         else virheTekstuuri.bind(0);
         
@@ -375,9 +399,9 @@ public class Maailma {
         resultMatrix.mul(objektinSijainti);
 
         objekti.liikeY += objekti.annaLiikeNopeus();
-        objekti.transform.getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
-        objekti.transform.getPosition().set(0, -2f - (float)(4*Math.sin(Math.toRadians(objekti.annaLiikeY()))), 0);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        objekti.annaTransform().getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
+        objekti.annaTransform().getPosition().set(0, -2f - (float)(4*Math.sin(Math.toRadians(objekti.annaLiikeY()))), 0);
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
         shader.bind();
         shader.nollaaShaderEfektit();
@@ -401,7 +425,13 @@ public class Maailma {
     }
 
     protected static void renderöiKenttäkohdeStaattinen(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
-        if (objekti instanceof VisuaalinenObjekti) ErikoisTileMuutokset.annaSpesiaaliTekstuuri(objekti.annaTekstuuri(), objekti.annaKuvanTiedostoNimi(), (int)x, (int)y).bind(0);
+        if (objekti instanceof VisuaalinenObjekti) {
+            VisuaalinenObjekti vo = (VisuaalinenObjekti)objekti;
+            if (Assets.annaKoristeEsineTekstuurit().containsKey(vo.annaTekstuurinNimi())) {
+                Renderöitävä tekstuuri = Assets.annaKoristeEsineTekstuuri(vo.annaTekstuurinNimi());
+                ErikoisTileMuutokset.annaSpesiaaliTekstuuri(tekstuuri, vo.annaKuvanTiedostoNimi(), (int)x, (int)y).bind(0);
+            }
+        }
         else if (objekti.annaTekstuuriObjekti() != null) {
             objekti.annaTekstuuriObjekti().bind(0);
         }
@@ -422,13 +452,14 @@ public class Maailma {
     }
 
     protected static void renderöi3dKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
+        glEnable(GL_DEPTH_TEST);
         Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
         objekti.liikeY += objekti.annaLiikeNopeus();
-        objekti.transform.getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        objekti.annaTransform().getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
         shader.bind();
         shader.nollaaShaderEfektit();
@@ -438,9 +469,8 @@ public class Maailma {
         Assets.getModel3D(objekti.anna3dMallinTunniste()).draw();
     }
 
-    private static void renderöiHitboxKehys(Neliö hitbox, Renderöitävä tekstuuri) {
-        tekstuuri.bind(0);
-        Assets.getModel().render();
+    private static void renderöiHitboxKehys(Neliö hitbox, Shader shader, Renderöitävä tekstuuri, Matrix4f cameraMatrix) {
+        hitbox.render(shader, cameraMatrix, tekstuuri);
     }
 
     protected static void renderöiShaderEfekti() {
@@ -476,6 +506,9 @@ public class Maailma {
         switch (kenttä) {
             default -> {
                 return vakioShader;
+            }
+            case "Metsä", "Metsä_kalja" -> {
+                return metsäShader;
             }
             case "Baari_salahuone" -> {
                 return testiShader;

@@ -3,8 +3,6 @@ package keimo.seikkailupeli.assets;
 import keimo.keimoengine.Kello;
 import keimo.keimoengine.grafiikat.Animaatio;
 import keimo.keimoengine.grafiikat.Renderöitävä;
-import keimo.keimoengine.grafiikat.Teksti;
-import keimo.keimoengine.grafiikat.Tekstuuri;
 
 /**
  * KuvaObjekti-luokka tarjoaa entryn renderöitävien objektien usean instanssin renderöintiin.
@@ -40,6 +38,11 @@ public class KuvaObjekti {
     public void asetaRenderöitävä(Renderöitävä uusiRenderöitävä) {
         this.renderöitävä = uusiRenderöitävä;
         if (renderöitävä instanceof Animaatio) asetaAnimaationMetatiedot((Animaatio)renderöitävä);
+    }
+
+    public void nollaaAnimaatio() {
+        this.pointer = 0;
+        this.toistettu = 0;
     }
 
     private void asetaAnimaationMetatiedot(Animaatio anim) {
@@ -79,7 +82,7 @@ public class KuvaObjekti {
             this.lastTime = currentTime;
             if (pointer < anim.annaFramet().size()) anim.annaFramet().get(pointer).bind(sampler);
         }
-        else if (renderöitävä instanceof Tekstuuri || renderöitävä instanceof Teksti) {
+        else {
             renderöitävä.bind(sampler);
         }
     }

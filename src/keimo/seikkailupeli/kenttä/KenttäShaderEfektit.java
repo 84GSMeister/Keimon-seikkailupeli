@@ -28,13 +28,7 @@ public class KenttäShaderEfektit {
     protected static void renderöiKenttäVäriEfekti(Shader shader) {
         shader.bind();
         if (Peli.huone != null) {
-            if (Peli.huone.annaNimi().equals("Metsä") || Peli.huone.annaNimi().equals("Metsä_kalja")) {
-                shader.setUniform("himmennys", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
-            }
-            else if (Peli.huone.annaNimi().equals("Metsä")) {
-                shader.setUniform("himmennys", new Vector4f(0.7f, 0.7f, 0.7f, 0f));
-            }
-            else if (Peli.huone.annaNimi().equals("Baari_salahuone")) {
+            if (Peli.huone.annaNimi().equals("Baari_salahuone")) {
                 shader.setUniform("himmennys", new Vector4f(punainen, vihreä, sininen, 0f));
             }
             else shader.setUniform("himmennys", new Vector4f(0f, 0f, 0f, 0f));
@@ -122,17 +116,6 @@ public class KenttäShaderEfektit {
     static float lisäysVäri = 0f;
     static boolean lisääVäri = true;
     static float lisäysAskelKimmellys = 0.01f;
-
-    protected static void kimmellysEfekti(Shader shader) {
-        shader.bind();
-        if (lisääVäri) lisäysVäri += lisäysAskelKimmellys;
-        else lisäysVäri -= lisäysAskelKimmellys;
-        
-        if (lisäysVäri >= 0.25f) lisääVäri = false;
-        else if (lisäysVäri <= 0f) lisääVäri = true;
-        
-        shader.setUniform("addcolor", new Vector4f(lisäysVäri, lisäysVäri, lisäysVäri, 0));
-    }
 
     protected static void renderöiErikoisEfektit(Shader shader, int x, int y, int z, Matrix4f cameraMatrix) {
         if (Peli.huone != null) {

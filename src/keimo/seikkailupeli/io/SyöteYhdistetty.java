@@ -5,6 +5,7 @@ import keimo.keimoengine.ikkuna.*;
 import keimo.keimoengine.io.Input;
 import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.PelinAsetukset;
+import keimo.seikkailupeli.Renderöinti;
 import keimo.seikkailupeli.Peli.SyöteLaitteet;
 import keimo.seikkailupeli.Peli.SyötteenTila;
 import keimo.seikkailupeli.gui.toimintoIkkunat.*;
@@ -30,10 +31,10 @@ import keimo.seikkailupeli.ruudut.editori.gui.yläpalkki.YläpalkkiNäytä;
 import keimo.seikkailupeli.ruudut.editori.tarinaeditori.TarinaEditoriIkkuna;
 import keimo.seikkailupeli.toiminnot.Dialogit;
 
-import java.util.List;
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.MidiUnavailableException;
+import javax.sound.midi.Sequencer;
 import javax.sound.midi.Transmitter;
 
 import static org.lwjgl.glfw.GLFW.*;
@@ -42,8 +43,8 @@ public class SyöteYhdistetty extends Input {
 
     static boolean setCam = true;
 
-    public SyöteYhdistetty(long window) {
-        super(window);
+    public SyöteYhdistetty() {
+        super();
         avaaMidiLaitteet();
     }
 
@@ -58,7 +59,7 @@ public class SyöteYhdistetty extends Input {
     
     private void tarkistaNäppäinJaOhjainKomennot() {
         if (isKeyPressed(GLFW_KEY_F1)) {
-            Peli.vaatiiUudelleenkäynnistyksen = true;
+            KeimoEngine.vaatiiUudelleenkäynnistyksen = true;
         }
         else if (isKeyDown(GLFW_KEY_LEFT_ALT)) {
             if (isKeyPressed(GLFW_KEY_F4)) {
@@ -288,28 +289,28 @@ public class SyöteYhdistetty extends Input {
                                 if (isKeyPressed(GLFW_KEY_F5)) {
                                     Maailma3D.moonJump = !Maailma3D.moonJump;
                                 }
-                                if (isKeyPressed(GLFW_KEY_W) || isJoystickAnalogPressed(ANALOG_L_YLÖS)) {
+                                if (isKeyDown(GLFW_KEY_W) || isJoystickAnalogDown(ANALOG_L_YLÖS)) {
                                     Maailma3D.liiku(Maailma3D.Liike.ETEENPÄIN);
                                 }
-                                if (isKeyPressed(GLFW_KEY_S) || isJoystickAnalogPressed(ANALOG_L_ALAS)) {
-                                    Maailma3D.liiku(Maailma3D.Liike.TAAKSEPÄIN);
-                                }
-                                if (isKeyPressed(GLFW_KEY_A) || isJoystickAnalogPressed(ANALOG_L_VASEN)) {
-                                    Maailma3D.liiku(Maailma3D.Liike.VASEN);
-                                }
-                                if (isKeyPressed(GLFW_KEY_D) || isJoystickAnalogPressed(ANALOG_L_OIKEA)) {
-                                    Maailma3D.liiku(Maailma3D.Liike.OIKEA);
-                                }
-                                if (isKeyReleased(GLFW_KEY_W) || isJoystickAnalogReleased(ANALOG_L_YLÖS)) {
+                                else {
                                     Maailma3D.lopetaLiike(Maailma3D.Liike.ETEENPÄIN);
                                 }
-                                if (isKeyReleased(GLFW_KEY_S) || isJoystickAnalogReleased(ANALOG_L_ALAS)) {
+                                if (isKeyDown(GLFW_KEY_S) || isJoystickAnalogDown(ANALOG_L_ALAS)) {
+                                    Maailma3D.liiku(Maailma3D.Liike.TAAKSEPÄIN);
+                                }
+                                else {
                                     Maailma3D.lopetaLiike(Maailma3D.Liike.TAAKSEPÄIN);
                                 }
-                                if (isKeyReleased(GLFW_KEY_A) || isJoystickAnalogReleased(ANALOG_L_VASEN)) {
+                                if (isKeyDown(GLFW_KEY_A) || isJoystickAnalogDown(ANALOG_L_VASEN)) {
+                                    Maailma3D.liiku(Maailma3D.Liike.VASEN);
+                                }
+                                else {
                                     Maailma3D.lopetaLiike(Maailma3D.Liike.VASEN);
                                 }
-                                if (isKeyReleased(GLFW_KEY_D) || isJoystickAnalogReleased(ANALOG_L_OIKEA)) {
+                                if (isKeyDown(GLFW_KEY_D) || isJoystickAnalogDown(ANALOG_L_OIKEA)) {
+                                    Maailma3D.liiku(Maailma3D.Liike.OIKEA);
+                                }
+                                else {
                                     Maailma3D.lopetaLiike(Maailma3D.Liike.OIKEA);
                                 }
                                 if (isKeyDown(GLFW_KEY_SPACE) || isJoystickButtonDown(NÄPPÄIN_A)) {
@@ -455,6 +456,9 @@ public class SyöteYhdistetty extends Input {
             case TARINARUUTU -> {
                 if (isKeyPressed(GLFW_KEY_SPACE) || isKeyPressed(GLFW_KEY_ENTER) || isJoystickButtonPressed(NÄPPÄIN_A) || isJoystickButtonPressed(NÄPPÄIN_START)) {
                     TarinaRuutu.jatka();
+                }
+                if (isKeyPressed(GLFW_KEY_F9)) {
+                    Renderöinti.siirrySeuraavaanRuutuun("simulaatioruutu");
                 }
             }
             case VALIKKORUUTU -> {
@@ -614,12 +618,30 @@ public class SyöteYhdistetty extends Input {
                     EditoriRuutuVarmistus.painaNäppäintä("enter");
                 }
             }
-            case VIRHERUUTU -> {
+            case SIMULAATIORUUTU -> {
                 if (isKeyPressed(GLFW_KEY_ESCAPE)) {
-                    System.exit(1);
+                    Renderöinti.siirrySeuraavaanRuutuun("tarinaruutu");
                 }
-                else if (isJoystickButtonPressed(NÄPPÄIN_START)) {
-                    Peli.vaatiiUudelleenkäynnistyksen = true;
+                if (isKeyPressed(GLFW_KEY_ENTER)) {
+                    SimulaatioRuutu.testi();
+                }
+                if (isKeyDown(GLFW_KEY_A)) {
+                    SimulaatioRuutu.liikutaKameraa("vasen");
+                }
+                if (isKeyDown(GLFW_KEY_D)) {
+                    SimulaatioRuutu.liikutaKameraa("oikea");
+                }
+                if (isKeyDown(GLFW_KEY_W)) {
+                    SimulaatioRuutu.liikutaKameraa("eteen");
+                }
+                if (isKeyDown(GLFW_KEY_S)) {
+                    SimulaatioRuutu.liikutaKameraa("taakse");
+                }
+                if (isKeyDown(GLFW_KEY_SPACE)) {
+                    SimulaatioRuutu.liikutaKameraa("ylös");
+                }
+                if (isKeyDown(GLFW_KEY_LEFT_SHIFT)) {
+                    SimulaatioRuutu.liikutaKameraa("alas");
                 }
             }
             case null, default -> {}
@@ -655,7 +677,7 @@ public class SyöteYhdistetty extends Input {
                 if (isMouseButtonReleased(GLFW_MOUSE_BUTTON_LEFT)) {
                     EditoriRuutu.hiirenVasenToimintoRelease(hiiriX, hiiriY);
                 }
-                EditoriRuutu.päivitäFokus(hiiriX, hiiriY);
+                EditoriRuutu.päivitäFokus(hiiriX, hiiriY, KeimoEngine.window);
                 if (updateScroll) {
                     EditoriRuutu.scrollToiminto(scrollX, scrollY);
                     scrollX = 0;
@@ -768,75 +790,143 @@ public class SyöteYhdistetty extends Input {
         Peli.yhdistettäväTavarapaikka %= Pelaaja.esineet.length;
     }
 
-    private static String haeSyötettyMerkki(int glfwNäppäin) {
-        switch (glfwNäppäin) {
-            case GLFW_KEY_SPACE: return " ";
-            case GLFW_KEY_ENTER: return "\n";
-            case GLFW_KEY_0: return "0";
-            case GLFW_KEY_1: return "1";
-            case GLFW_KEY_2: return "2";
-            case GLFW_KEY_3: return "3";
-            case GLFW_KEY_4: return "4";
-            case GLFW_KEY_5: return "5";
-            case GLFW_KEY_6: return "6";
-            case GLFW_KEY_7: return "7";
-            case GLFW_KEY_8: return "8";
-            case GLFW_KEY_9: return "9";
-            case GLFW_KEY_Q: return "Q";
-            case GLFW_KEY_W: return "W";
-            case GLFW_KEY_E: return "E";
-            case GLFW_KEY_R: return "R";
-            case GLFW_KEY_T: return "T";
-            case GLFW_KEY_Y: return "Y";
-            case GLFW_KEY_U: return "U";
-            case GLFW_KEY_I: return "I";
-            case GLFW_KEY_O: return "O";
-            case GLFW_KEY_P: return "P";
-            case GLFW_KEY_LEFT_BRACKET: return "Å";
-            case GLFW_KEY_A: return "A";
-            case GLFW_KEY_S: return "S";
-            case GLFW_KEY_D: return "D";
-            case GLFW_KEY_F: return "F";
-            case GLFW_KEY_G: return "G";
-            case GLFW_KEY_H: return "H";
-            case GLFW_KEY_J: return "J";
-            case GLFW_KEY_K: return "K";
-            case GLFW_KEY_L: return "L";
-            case GLFW_KEY_SEMICOLON: return "Ö";
-            case GLFW_KEY_APOSTROPHE: return "Ä";
-            case GLFW_KEY_Z: return "Z";
-            case GLFW_KEY_X: return "X";
-            case GLFW_KEY_C: return "C";
-            case GLFW_KEY_V: return "V";
-            case GLFW_KEY_B: return "B";
-            case GLFW_KEY_N: return "N";
-            case GLFW_KEY_M: return "M";
-            case GLFW_KEY_COMMA: return ",";
-            case GLFW_KEY_PERIOD: return ".";
-            case GLFW_KEY_MINUS: return "-";
-            default: return "";
+    private String haeSyötettyMerkki(int glfwNäppäin) {
+        boolean shiftPainettu = (isKeyDown(GLFW_KEY_LEFT_SHIFT) || isKeyDown(GLFW_KEY_RIGHT_SHIFT));
+        boolean altGrPainettu = isKeyDown(GLFW_KEY_RIGHT_ALT);
+        if (altGrPainettu) {
+            switch (glfwNäppäin) {
+                case GLFW_KEY_SPACE: return " ";
+                case GLFW_KEY_ENTER: return "\n";
+                case GLFW_KEY_0: return "}";
+                case GLFW_KEY_1: return "";
+                case GLFW_KEY_2: return "@";
+                case GLFW_KEY_3: return "£";
+                case GLFW_KEY_4: return "$";
+                case GLFW_KEY_5: return "€";
+                case GLFW_KEY_6: return "";
+                case GLFW_KEY_7: return "{";
+                case GLFW_KEY_8: return "[";
+                case GLFW_KEY_9: return "]";
+                default: return "";
+            }
+        }
+        else if (shiftPainettu) {
+            switch (glfwNäppäin) {
+                case GLFW_KEY_SPACE: return " ";
+                case GLFW_KEY_ENTER: return "\n";
+                case GLFW_KEY_0: return "=";
+                case GLFW_KEY_1: return "!";
+                case GLFW_KEY_2: return "\"";
+                case GLFW_KEY_3: return "#";
+                case GLFW_KEY_4: return "¤";
+                case GLFW_KEY_5: return "%";
+                case GLFW_KEY_6: return "&";
+                case GLFW_KEY_7: return "/";
+                case GLFW_KEY_8: return "(";
+                case GLFW_KEY_9: return ")";
+                case GLFW_KEY_Q: return "Q";
+                case GLFW_KEY_W: return "W";
+                case GLFW_KEY_E: return "E";
+                case GLFW_KEY_R: return "R";
+                case GLFW_KEY_T: return "T";
+                case GLFW_KEY_Y: return "Y";
+                case GLFW_KEY_U: return "U";
+                case GLFW_KEY_I: return "I";
+                case GLFW_KEY_O: return "O";
+                case GLFW_KEY_P: return "P";
+                case GLFW_KEY_LEFT_BRACKET: return "Å";
+                case GLFW_KEY_A: return "A";
+                case GLFW_KEY_S: return "S";
+                case GLFW_KEY_D: return "D";
+                case GLFW_KEY_F: return "F";
+                case GLFW_KEY_G: return "G";
+                case GLFW_KEY_H: return "H";
+                case GLFW_KEY_J: return "J";
+                case GLFW_KEY_K: return "K";
+                case GLFW_KEY_L: return "L";
+                case GLFW_KEY_SEMICOLON: return "Ö";
+                case GLFW_KEY_APOSTROPHE: return "Ä";
+                case GLFW_KEY_Z: return "Z";
+                case GLFW_KEY_X: return "X";
+                case GLFW_KEY_C: return "C";
+                case GLFW_KEY_V: return "V";
+                case GLFW_KEY_B: return "B";
+                case GLFW_KEY_N: return "N";
+                case GLFW_KEY_M: return "M";
+                case GLFW_KEY_COMMA: return ";";
+                case GLFW_KEY_PERIOD: return ":";
+                case GLFW_KEY_MINUS: return "?";
+                case GLFW_KEY_SLASH: return "_";
+                default: return "";
+            }
+        }
+        else {
+            switch (glfwNäppäin) {
+                case GLFW_KEY_SPACE: return " ";
+                case GLFW_KEY_ENTER: return "\n";
+                case GLFW_KEY_0: return "0";
+                case GLFW_KEY_1: return "1";
+                case GLFW_KEY_2: return "2";
+                case GLFW_KEY_3: return "3";
+                case GLFW_KEY_4: return "4";
+                case GLFW_KEY_5: return "5";
+                case GLFW_KEY_6: return "6";
+                case GLFW_KEY_7: return "7";
+                case GLFW_KEY_8: return "8";
+                case GLFW_KEY_9: return "9";
+                case GLFW_KEY_Q: return "q";
+                case GLFW_KEY_W: return "w";
+                case GLFW_KEY_E: return "e";
+                case GLFW_KEY_R: return "r";
+                case GLFW_KEY_T: return "t";
+                case GLFW_KEY_Y: return "y";
+                case GLFW_KEY_U: return "u";
+                case GLFW_KEY_I: return "i";
+                case GLFW_KEY_O: return "o";
+                case GLFW_KEY_P: return "p";
+                case GLFW_KEY_LEFT_BRACKET: return "å";
+                case GLFW_KEY_A: return "a";
+                case GLFW_KEY_S: return "s";
+                case GLFW_KEY_D: return "d";
+                case GLFW_KEY_F: return "f";
+                case GLFW_KEY_G: return "g";
+                case GLFW_KEY_H: return "h";
+                case GLFW_KEY_J: return "j";
+                case GLFW_KEY_K: return "k";
+                case GLFW_KEY_L: return "l";
+                case GLFW_KEY_SEMICOLON: return "ö";
+                case GLFW_KEY_APOSTROPHE: return "ä";
+                case GLFW_KEY_Z: return "z";
+                case GLFW_KEY_X: return "x";
+                case GLFW_KEY_C: return "c";
+                case GLFW_KEY_V: return "v";
+                case GLFW_KEY_B: return "b";
+                case GLFW_KEY_N: return "n";
+                case GLFW_KEY_M: return "m";
+                case GLFW_KEY_COMMA: return ",";
+                case GLFW_KEY_PERIOD: return ".";
+                case GLFW_KEY_MINUS: return "+";
+                case GLFW_KEY_SLASH: return "-";
+                default: return "";
+            }
         }
     }
 
     private void avaaMidiLaitteet() {
         try {
-            sequencer = MidiSystem.getSequencer();
+            Sequencer sequencer = MidiSystem.getSequencer();
             sequencer.open();
             MidiDevice midiLaite;
             MidiDevice.Info[] midiLaiteInfot = MidiSystem.getMidiDeviceInfo();
             for (int i = 0; i < midiLaiteInfot.length; i++) {
                 try {
                     midiLaite = MidiSystem.getMidiDevice(midiLaiteInfot[i]);
-                    List<Transmitter> transmitters = midiLaite.getTransmitters();
-                    for(int j = 0; j < transmitters.size(); j++) {
-                        transmitters.get(j).setReceiver(new MidiInputReceiver(midiLaite.getDeviceInfo().toString(), this));
-                    }
-
-                    Transmitter trans = midiLaite.getTransmitter();
-                    trans.setReceiver(new MidiInputReceiver(midiLaite.getDeviceInfo().toString(), this));
+                    Transmitter transmitter = midiLaite.getTransmitter();
+                    transmitter.setReceiver(new MidiInputReceiver(midiLaite.getDeviceInfo().toString()));
                     midiLaite.open();
                 }
                 catch (MidiUnavailableException e) {
+                    // Ei välttämättä haluta tulostaa virheviestiä jokaisesta MIDI-ulostulolaitteesta, jota ei voi käyttää MIDI-syöttölaitteena.
                     //e.printStackTrace();
                 }
             }

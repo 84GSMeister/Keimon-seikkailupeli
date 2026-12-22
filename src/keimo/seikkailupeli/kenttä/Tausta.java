@@ -11,7 +11,7 @@ import org.joml.Vector4f;
 public class Tausta {
 
     private static Renderöitävä virheTekstuuri = Assets.annaTaustaTekstuuri("vakio");
-	private static Shader taustaShader = new Shader("shader");
+	private static Shader taustaShader = Assets.annaShader("tausta");
 	public static boolean häivytäTausta = false;
 
 	public static void render(String tausta, float x, float y, float z, Matrix4f cameraMatrix, float fade) {

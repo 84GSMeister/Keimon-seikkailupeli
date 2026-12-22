@@ -20,6 +20,7 @@ public class MidiToistin {
 
     public static List<String> musaLista;
     private static Sequencer sequencer;
+    private static Receiver receiver;
 
     public static void toistaMidiMusa(File ääniTiedosto, double volume) {
         toistaMidiMusa(ääniTiedosto, null, volume, 44100, true);
@@ -44,7 +45,7 @@ public class MidiToistin {
 
             sequencer.open();
             synthesizer.open();
-            Receiver receiver = synthesizer.getReceiver();
+            receiver = synthesizer.getReceiver();
             int value_14bits = (int)(volume * 16383);
             value_14bits = Math.max(Math.min(value_14bits, 16383), 0);
             byte[] volumeData = new byte[] {0x7F, 0x7F, 0x04, 0x01, (byte)(value_14bits & 0x7f), (byte)(value_14bits >> 7)};
@@ -88,6 +89,19 @@ public class MidiToistin {
 
         }
         catch (InvalidMidiDataException | MidiUnavailableException | IOException | IllegalStateException | NullPointerException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void asetaVolyymi(double volume) {
+        try {
+            int value_14bits = (int)(volume * 16383);
+            value_14bits = Math.max(Math.min(value_14bits, 16383), 0);
+            byte[] volumeData = new byte[] {0x7F, 0x7F, 0x04, 0x01, (byte)(value_14bits & 0x7f), (byte)(value_14bits >> 7)};
+            SysexMessage volumeMessage = new SysexMessage(0xF0, volumeData, volumeData.length);
+            receiver.send(volumeMessage, -1);
+        }
+        catch (InvalidMidiDataException | IllegalStateException | NullPointerException e) {
             e.printStackTrace();
         }
     }

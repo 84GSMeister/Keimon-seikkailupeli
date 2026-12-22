@@ -14,8 +14,12 @@ import org.lwjgl.BufferUtils;
 import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.opengl.GL13.*;
 
-/**
- * TODO: Optimoi tekstin uudelleenrenderöinti niin, että uutta tekstuuria ei luoda joka kerta kun teksti päivittyy.
+/** @deprecated
+ *  Todo: Korvaa kaikki tämän luokan käytön instanssit TekstiKomponentti-luokalla.
+ * 
+ *  Luokka, joka mallintaa tekstin pohjalta renderöityä tekstuuria.
+ *  Joka kerta kun teksti päivittyy, tuhoaa vanhan tekstuurin, renderöi tekstiä kanvakselle ja luo uuden tekstuurin.
+ *  Tämä on erittäin hidas toiminto, ja TekstiKomponetti-luokka toteuttaa saman tehokkaammin.
  */
 
 public class Teksti extends Renderöitävä {
@@ -110,11 +114,12 @@ public class Teksti extends Renderöitävä {
             String säieNimi = Thread.currentThread().getName();
             System.out.println("Tekstin luonti epäonnistui. " + säieNimi + " ei voi luoda graafisia objekteja. Teksti: " + teksti);
             e.printStackTrace();
+            luoVakioTekstuuri();
         }
         catch (Exception e) {
             System.out.println("Tekstin luonti epäonnistui. Ongelma fonttitiedostossa? Teksti: " + teksti + "; Luodaan vakiotekstuuri.");
-            luoVakioTekstuuri();
             e.printStackTrace();
+            luoVakioTekstuuri();
         }
     }
 

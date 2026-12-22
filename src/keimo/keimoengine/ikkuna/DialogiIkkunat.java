@@ -15,6 +15,8 @@ public class DialogiIkkunat {
      * @return kyllä/ok valittu
      */
     public static boolean viestiIkkuna(String otsikko, String viesti, String valintaTyyppi, String viestiTyyppi, boolean vakioValinta) {
+        viesti = viesti.replace("\"", "ʺ");
+        viesti = viesti.replace("\'", "ʺ");
         return tinyfd_messageBox(otsikko, viesti, valintaTyyppi, viestiTyyppi, vakioValinta);
     }
 
@@ -27,6 +29,8 @@ public class DialogiIkkunat {
      */
 
     public static String syöteIkkuna(String otsikko, String viesti, String oletusSyöte) {
+        viesti = viesti.replace("\"", "ʺ");
+        viesti = viesti.replace("\'", "ʺ");
         return tinyfd_inputBox(otsikko, viesti, oletusSyöte);
     }
 

@@ -5,6 +5,8 @@ import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.keimoengine.assets.EngineAssets;
 
+import java.util.ConcurrentModificationException;
+
 import org.joml.AxisAngle4f;
 import org.joml.Vector4f;
 
@@ -34,27 +36,33 @@ public class Nappi extends Komponentti {
     }
     
     public boolean hiiriSisällä(int hiiriX, int hiiriY) {
-        if (window != null) {
-            hover = false;
-            int napinSijX = (int)(window.getWidth()/2 + (window.getWidth()/2)*offsetX);
-            float scaleXits = Math.abs(scaleX);
-            minX = napinSijX - (int)(window.getWidth()/2*scaleXits);
-            maxX = napinSijX + (int)(window.getWidth()/2*scaleXits);
+        try {
+            if (window != null) {
+                hover = false;
+                int napinSijX = (int)(window.getWidth()/2 + (window.getWidth()/2)*offsetX);
+                float scaleXits = Math.abs(scaleX);
+                minX = napinSijX - (int)(window.getWidth()/2*scaleXits);
+                maxX = napinSijX + (int)(window.getWidth()/2*scaleXits);
 
-            int napinSijY = (int)(window.getHeight()/2 - (window.getHeight()/2)*offsetY);
-            float scaleYits = Math.abs(scaleY);
-            minY = napinSijY - (int)(window.getHeight()/2*scaleYits);
-            maxY = napinSijY + (int)(window.getHeight()/2*scaleYits);
+                int napinSijY = (int)(window.getHeight()/2 - (window.getHeight()/2)*offsetY);
+                float scaleYits = Math.abs(scaleY);
+                minY = napinSijY - (int)(window.getHeight()/2*scaleYits);
+                maxY = napinSijY + (int)(window.getHeight()/2*scaleYits);
 
-            if (hiiriX >= minX && hiiriX <= maxX) {
-                if (hiiriY >= minY && hiiriY <= maxY) {
-                    hover = true;
+                if (hiiriX >= minX && hiiriX <= maxX) {
+                    if (hiiriY >= minY && hiiriY <= maxY) {
+                        hover = true;
+                    }
                 }
+                if (hover && tooltipTeksti != null) tooltipTeksti.päivitäSijainti(hiiriX, hiiriY);
+                return hover;
             }
-            if (hover && tooltipTeksti != null) tooltipTeksti.päivitäSijainti(hiiriX, hiiriY);
-            return hover;
+            else return false;
         }
-        else return false;
+        catch (ConcurrentModificationException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public void poistaValinta() {

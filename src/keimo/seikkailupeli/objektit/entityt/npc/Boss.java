@@ -23,47 +23,6 @@ public class Boss extends Vihollinen {
         HYÖKKÄYS,
         HYPER;
     }
-    
-    @Override
-    public void vahingoita(Ase ase) {
-        if (bossTila == BossState.NORMAALI) {
-            this.hp -= ase.annaVahinko();
-            if (this.hp <= 0) {
-                this.hurtAika = 240;
-                this.kukista(ase.annaNimi());
-                Äänet.toistaSFX("Boss_death");
-            }
-            else {
-                this.hurtAika = 10;
-                Äänet.toistaSFX(this.annaNimi() + "_damage", true);
-            }
-        }
-    }
-
-    @Override
-    public void kukista(String kukistusTapa) {
-        super.kukista(kukistusTapa);
-        this.tekstuuri = kuollutTekstuuri;
-    }
-
-    public void valitseTekstuuri() {
-        switch (this.bossTila) {
-            default: this.tekstuuri = idleTekstuuri; break;
-            case PYÖRÄHDYS: this.tekstuuri = spinTekstuuri; break;
-            case LATAUS: this.tekstuuri = attackTekstuuri; break;
-            case HYÖKKÄYS: this.tekstuuri = attackTekstuuri; break;
-        }
-    }
-
-    public void valitseVahinko() {
-        switch (this.bossTila) {
-            default: this.vahinko = 2; break;
-            case PYÖRÄHDYS: this.vahinko = 3; break;
-            case LATAUS: this.vahinko = 4; break;
-            case HYÖKKÄYS: this.vahinko = 4; break;
-            case HYPER : this.vahinko = 5; break;
-        }
-    }
 
     public Boss(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);
@@ -85,5 +44,48 @@ public class Boss extends Vihollinen {
         super.ominaisHuuto = "frans_cs";
         super.tehoavatAseet.add("Pesäpallomaila");
         super.asetaTiedot();
+    }
+    
+    @Override
+    public void vahingoita(Ase ase) {
+        if (bossTila == BossState.NORMAALI) {
+            this.hp -= ase.annaVahinko();
+            if (this.hp <= 0) {
+                this.hurtAika = 240;
+                this.kukista(ase.annaNimi());
+                Äänet.toistaSFX("Boss_death");
+            }
+            else {
+                this.hurtAika = 10;
+                Äänet.toistaSFX(this.annaNimi() + "_damage", true);
+            }
+        }
+    }
+
+    @Override
+    public void kukista(String kukistusTapa) {
+        this.tekstuuri = kuollutTekstuuri;
+        super.kukista(kukistusTapa);
+    }
+
+    @Override
+    public void valitseTekstuuri() {
+        switch (this.bossTila) {
+            default: this.tekstuuri = idleTekstuuri; break;
+            case PYÖRÄHDYS: this.tekstuuri = spinTekstuuri; break;
+            case LATAUS: this.tekstuuri = attackTekstuuri; break;
+            case HYÖKKÄYS: this.tekstuuri = attackTekstuuri; break;
+        }
+        super.valitseTekstuuri();
+    }
+
+    public void valitseVahinko() {
+        switch (this.bossTila) {
+            default: this.vahinko = 2; break;
+            case PYÖRÄHDYS: this.vahinko = 3; break;
+            case LATAUS: this.vahinko = 4; break;
+            case HYÖKKÄYS: this.vahinko = 4; break;
+            case HYPER : this.vahinko = 5; break;
+        }
     }
 }

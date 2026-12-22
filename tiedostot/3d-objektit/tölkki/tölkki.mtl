@@ -1,36 +1,45 @@
-# Aspose.3D Wavefront OBJ Exporter
-# Copyright 2004-2025 Aspose Pty Ltd.
-# File created: 03/30/2025 20:38:46
+#
+## Alias MTL Material File
+# Converted from SKP by LIPID Lightsolve
 
-newmtl tölkki_ylä
-	Ka 0.2 0.2 0.2
-	Kd 0.8 0.8 0.8
-	Ke 0 0 0
-	illum 2
-	d 1
-	Tr 0
-	map_Kd tölkki/tölkki_ylä.png
 newmtl tölkki_oranssi
-	Ka 0.2 0.2 0.2
-	Kd 0.8 0.8 0.8
-	Ke 0 0 0
-	illum 2
-	d 1
-	Tr 0
-	map_Kd tölkki/tölkki_oranssi.png
-newmtl kuparilager
-	Ka 0.2 0.2 0.2
-	Kd 0.8 0.8 0.8
-	Ke 0 0 0
-	illum 2
-	d 1
-	Tr 0
-	map_Kd tölkki/kuparilager2.png
-newmtl tölkki_yläreuna
-	Ka 0.2 0.2 0.2
-	Kd 0.8 0.8 0.8
-	Ke 0 0 0
-	illum 2
-	d 1
-	Tr 0
-	map_Kd tölkki/tölkki_yläreuna.png
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_oranssi.png
+
+newmtl tölkki_kansi
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_kansi.png
+
+newmtl tölkki_harmaa
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_harmaa.png
+
+newmtl tölkki_kuparinväri
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_kuparinväri.png
+
+newmtl tölkki_etu
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_etu.png
+
+newmtl *1
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+map_Kd tölkki/tölkki_pohja.png
+
+newmtl default_material
+Ka 0.000000 0.000000 0.000000
+Kd 0.330000 0.330000 0.330000
+Ks 0.330000 0.330000 0.330000
+

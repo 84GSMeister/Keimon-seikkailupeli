@@ -2,7 +2,6 @@ package keimo.seikkailupeli.ruudut;
 
 import keimo.keimoengine.KeimoEngine;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
-import keimo.keimoengine.grafiikat.shaderit.TestiShader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.keimoengine.ikkuna.Kamera;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
@@ -48,7 +47,6 @@ public class PeliRuutu {
     static boolean häivytäPeliruutuUlos = false;
     static boolean häivytäPeliruutuSisään = true;
     static Shader vakioShader;
-    static TestiShader shaderVäri = new TestiShader();
 
     public static void alusta(Ikkuna ikkuna1, Kamera kamera1, Shader shader1) {
         ikkuna = ikkuna1;
@@ -74,11 +72,11 @@ public class PeliRuutu {
 		if (Kamera.päivitäZoom) camera.setProjection(new Matrix4f().setOrtho2D(-Kamera.zoomX * Kamera.zoomKerroin, Kamera.zoomX * Kamera.zoomKerroin, -Kamera.zoomY * Kamera.zoomKerroin, Kamera.zoomY * Kamera.zoomKerroin));
 
         double alkuAika = System.nanoTime();
-        KeimoEngine.kaatoTeksti.bind(0);
+        KeimoEngine.kaatoTeksti.isBlank();
 
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LEQUAL);
-        Maailma.render(camera, window);
+        Maailma.render(shader, camera, window);
         double tileAika = System.nanoTime() - alkuAika;
         glDisable(GL_DEPTH_TEST);
         
@@ -96,7 +94,7 @@ public class PeliRuutu {
     }
 
     private static void renderöiHUD(Shader shader, Ikkuna window, Kamera camera) {
-		HUD.renderöiHUD(window);
+		HUD.renderöiHUD(window, camera);
 		TavoitePopup.renderöiTavoitePopup(window);
 		
 		switch (Peli.syötteenTila) {
@@ -214,15 +212,16 @@ public class PeliRuutu {
                     boolean toistaMusaTarinanJälkeen = false;
 					Pelaaja.teleport(pelaajanX, pelaajanY);
                     if (Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunLataus() && !debug) {
-                        if (Peli.peliTiedosto.annaTarinaKartta().containsKey(Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunTunniste())) {
+                        if (Peli.peliTiedosto.etsiTarina(Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunTunniste()) != null) {
                             Peli.pause = true;
                             toistaMusaTarinanJälkeen = true;
                             Peli.siirryTarinaRuutuun(Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunTunniste());
                             Peli.annaHuoneKartta().get(huoneenId).päivitäAlkudialogi(null);
                         }
                         else {
-                            Dialogit.avaaDialogi("Tarinapätkää " + Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunTunniste() + " ei löytynyt", "Virhe!");
+                            Dialogit.avaaDialogi("Tarinapätkää \"" + Peli.annaHuoneKartta().get(huoneenId).annaTarinaRuudunTunniste() + "\" ei löytynyt", "Virhe!");
                             Peli.nollaaPainallukset();
+                            häivytäPeliRuutuSisään(vakioShader, ikkuna, kamera);
                         }
                     }
                     else {

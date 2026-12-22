@@ -2,7 +2,6 @@ package keimo.seikkailupeli.objektit.kenttäkohteet;
 
 import keimo.keimoengine.collision.Neliö;
 import keimo.keimoengine.collision.Piste;
-import keimo.keimoengine.grafiikat.objekti3d.Transform3D;
 import keimo.seikkailupeli.assets.KuvaObjekti;
 import keimo.seikkailupeli.objektit.PeliObjekti;
 import keimo.seikkailupeli.objektit.kenttäkohteet.avattavaEste.*;
@@ -22,7 +21,6 @@ public abstract class KenttäKohde extends PeliObjekti {
 
     protected int objektinId = 0;
     private static int seuraavaObjektinId = 0;
-    public Transform3D transform = new Transform3D();
     protected boolean kolmiUlotteinen = false;
     protected String obj3dMallinTunniste;
     protected boolean este = false;

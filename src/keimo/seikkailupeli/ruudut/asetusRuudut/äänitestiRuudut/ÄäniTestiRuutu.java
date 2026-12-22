@@ -104,7 +104,7 @@ public class ÄäniTestiRuutu {
     public static void alustaGrafiikat() {
         asetusÄäniPankkiTeksti = new Teksti("Äänipankki", Väri.white, 600, 48);
         asetusÄäniValintaTeksti = new Teksti("Valitse ääni", Väri.white, 600, 48);
-        asetusNuottiTeksti = new Teksti("Taajuus", Väri.white, 600, 48);
+        asetusNuottiTeksti = new Teksti("Taajuus (Hz)", Väri.white, 600, 48);
         asetusTakaperinTeksti = new Teksti("Takaperin", Väri.white, 600, 48);
         tilaÄäniPankkiTeksti = new Teksti("0", Väri.white, 800, 48);
         tilaÄäniValintaTeksti = new Teksti("0", Väri.white, 1000, 48);
@@ -209,7 +209,6 @@ public class ÄäniTestiRuutu {
     }
 
     public static void toistaValittuÄäni(float sampleRate) {
-        // Vaihda funktiot päikseen jos haluat ohittaa säielogiikan ja toistaa suoraan pääsäikeessä (ongelmatapauksissa tms.).
         switch (äänipankki) {
             case PELIÄÄNET -> {
                 File ääniTiedosto = ääniTiedostot.get(valittuÄäni);
@@ -243,7 +242,6 @@ public class ÄäniTestiRuutu {
 
     public static void render(Shader shader, Ikkuna window) {
         tilaÄäniPankkiTeksti.päivitäTeksti(äänipankki.toString());
-        tilaÄäniValintaTeksti.päivitäTeksti(ääniTiedostot.get(valittuÄäni).getName());
         switch (valittuÄänipankki) {
             case 0: äänipankki = Äänipankit.PELIÄÄNET; tilaÄäniValintaTeksti.päivitäTeksti(ääniTiedostot.get(valittuÄäni).getName()); break;
             case 1: äänipankki = Äänipankit.PELIMUSAT; tilaÄäniValintaTeksti.päivitäTeksti(musaTiedostot.get(valittuÄäni).getName()); break;

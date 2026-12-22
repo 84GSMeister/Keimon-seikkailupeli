@@ -7,8 +7,8 @@ import java.util.ArrayList;
 
 public abstract class Lepopaikka extends Kiintopiste {
 
-    public long hpVähennys;
-    public boolean vältäKuolema = false;
+    protected long hpVähennys;
+    protected boolean vältäKuolema = false;
 
     public Lepopaikka(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);

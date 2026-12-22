@@ -58,10 +58,12 @@ public class Kauppaovi extends Warp {
         for (int i = tyhjätPaikat; i < Pelaaja.ostosKori.size(); i++) {
             pudotettujenTuotteidenNimet += Pelaaja.ostosKori.get(i).annaNimi() + ", ";
         }
+        if (saatujenTuotteidenNimet.endsWith(",")) saatujenTuotteidenNimet = saatujenTuotteidenNimet.substring(0, saatujenTuotteidenNimet.length()-1);
+        if (pudotettujenTuotteidenNimet.endsWith(",")) pudotettujenTuotteidenNimet = pudotettujenTuotteidenNimet.substring(0, pudotettujenTuotteidenNimet.length()-1);
         if (saatujenTuotteidenNimet.length() > 0 && pudotettujenTuotteidenNimet.length() > 0) {
             saatujenTuotteidenNimet = saatujenTuotteidenNimet.substring(0, saatujenTuotteidenNimet.length()-2);
             pudotettujenTuotteidenNimet = pudotettujenTuotteidenNimet.substring(0, pudotettujenTuotteidenNimet.length()-2);
-            Dialogit.avaaDialogi("Juoksit onnistuneesti kaupasta: " + saatujenTuotteidenNimet +  ",\n\n mutta sinulta putosi: " + pudotettujenTuotteidenNimet, "Juoksukalja (reppu täynnä!)");
+            Dialogit.avaaDialogi("Juoksit onnistuneesti kaupasta: " + saatujenTuotteidenNimet +  ",\nmutta sinulta putosi: " + pudotettujenTuotteidenNimet + "\nsillä reppusi on täynnä.", "Juoksukalja (reppu täynnä!)");
         }
         else if (saatujenTuotteidenNimet.length() > 0) {
             saatujenTuotteidenNimet = saatujenTuotteidenNimet.substring(0, saatujenTuotteidenNimet.length()-2);
@@ -70,11 +72,11 @@ public class Kauppaovi extends Warp {
         else if (pudotettujenTuotteidenNimet.length() > 0) {
             if (pudotettujenTuotteidenNimet.split(",").length > 2) {
                 pudotettujenTuotteidenNimet = pudotettujenTuotteidenNimet.substring(0, pudotettujenTuotteidenNimet.length()-2);
-                Dialogit.avaaDialogi("Yritit varastaa kaupasta: " + pudotettujenTuotteidenNimet + ",\n\nmutta ne putosivat, sillä reppusi on täynnä.", "Juoksukalja (reppu täynnä!)");
+                Dialogit.avaaDialogi("Yritit varastaa kaupasta: " + pudotettujenTuotteidenNimet + ",\nmutta ne putosivat, sillä reppusi on täynnä.", "Juoksukalja (reppu täynnä!)");
             }
             else {
                 pudotettujenTuotteidenNimet = pudotettujenTuotteidenNimet.substring(0, pudotettujenTuotteidenNimet.length()-2);
-                Dialogit.avaaDialogi("Yritit varastaa kaupasta: " + pudotettujenTuotteidenNimet + ",\n\nmutta se putosi, sillä reppusi on täynnä.", "Juoksukalja (reppu täynnä!)");
+                Dialogit.avaaDialogi("Yritit varastaa kaupasta: " + pudotettujenTuotteidenNimet + ",\nmutta se putosi, sillä reppusi on täynnä.", "Juoksukalja (reppu täynnä!)");
             }
         }
         Pelaaja.tyhjennäOstoskori();

@@ -25,10 +25,12 @@ public class DialogiPätkänMuokkaus {
     private static Renderöitävä okTekstuuri = Assets.annaTekstuuri("editori_nappi_ok");
     private static Renderöitävä nuoliTekstuuri = Assets.annaTekstuuri("editori_nappi_nuoli");
     private static Renderöitävä poistaDialogiTekstuuri = Assets.annaTekstuuri("editori_dialogi_poista");
+    private static Renderöitävä LisääValintaTekstuuri = Assets.annaTekstuuri("editori_valinta_lisää");
     private static Nappi okNappi = new Nappi(0.15f, 0.05f, 0, -0.8f, okTekstuuri);
     private static Nappi nuoliYlösNappi = new Nappi(0.08f, 0.1f, 0.825f, 0.5f, nuoliTekstuuri);
     private static Nappi nuoliAlasNappi = new Nappi(0.08f, -0.1f, 0.825f, -0.8f, nuoliTekstuuri);
     private static Nappi poistaDialogiNappi = new Nappi(0.08f, 0.1f, 0.625f, 0.5f, poistaDialogiTekstuuri, new TooltipTeksti("Poista dialogipätkä"));
+    private static Nappi lisääValintaNappi = new Nappi(0.08f, 0.1f, 0.625f, -0.8f, LisääValintaTekstuuri, new TooltipTeksti("Lisää valinta"));
 
     private static Teksti dialogiOtsikkoTeksti;
     private static Teksti dialogiEnsimmäinenRiviTeksti;
@@ -40,9 +42,9 @@ public class DialogiPätkänMuokkaus {
     protected static VuoropuheDialogiPätkä muokattavaVdp;
     protected static HashMap<Integer, ObjektiListaNappi> dialogiTekstiValikko = new HashMap<>();
 
-    protected static void avaaDialogiPätkänMuokkaus(String dialogiPätkänNimi) {
+    protected static void avaaDialogiPätkänMuokkaus(int valittuIndeksi) {
         DialogiEditoriRuutu.dialogiEditorinTila = Tilat.PÄTKÄN_VALINTA;
-        muokattavaVdp = DialogiEditoriRuutu.editorinDialogiKartta.get(dialogiPätkänNimi);
+        muokattavaVdp = DialogiEditoriRuutu.editorinDialogiKartta.get(valittuIndeksi);
         päivitäDialogiTekstit = true;
     }
 
@@ -55,6 +57,7 @@ public class DialogiPätkänMuokkaus {
         nuoliYlösNappi.hiiriSisällä(hiiriX, hiiriY);
         nuoliAlasNappi.hiiriSisällä(hiiriX, hiiriY);
         poistaDialogiNappi.hiiriSisällä(hiiriX, hiiriY);
+        lisääValintaNappi.hiiriSisällä(hiiriX, hiiriY);
         okNappi.hiiriSisällä(hiiriX, hiiriY);
         for (Nappi nappi : dialogiTekstiValikko.values()) {
             nappi.hiiriSisällä(hiiriX, hiiriY);
@@ -72,12 +75,24 @@ public class DialogiPätkänMuokkaus {
             if (scroll < maxScroll) scroll++;
         }
         else if (poistaDialogiNappi.hiiriSisällä(hiiriX, hiiriY)) {
-            String poistettava = muokattavaVdp.annaTunniste();
-            boolean poista = DialogiIkkunat.viestiIkkuna("Poista dialogipätkä", "Haluatko poistaa dialogipätkän " + poistettava + "?", "yesno", "question", false);
+            int poistettava = muokattavaVdp.annaId();
+            boolean poista = DialogiIkkunat.viestiIkkuna("Poista dialogipätkä", "Haluatko poistaa dialogipätkän " + muokattavaVdp.annaTunniste() + "?", "yesno", "question", false);
             if (poista) {
                 DialogiEditoriRuutu.editorinDialogiKartta.remove(poistettava);
                 suljeDialogiPätkänMuokkaus();
+                DialogiEditoriRuutu.korjaaDialogiIndeksit();
                 DialogiEditoriRuutu.päivitäValikko = true;
+            }
+        }
+        else if (lisääValintaNappi.hiiriSisällä(hiiriX, hiiriY)) {
+            if (muokattavaVdp.onkoValinta()) {
+                boolean poistaValinta = DialogiIkkunat.viestiIkkuna("Poista valinta", "Dialogissa on jo valinta lopussa. Haluatko poistaa valinnan?", "yesno", "question", false);
+                if (poistaValinta) {
+                    muokattavaVdp.päivitäValinta(false);
+                }
+            }
+            else {
+                muokattavaVdp.päivitäValinta(true);
             }
         }
         else {
@@ -85,13 +100,13 @@ public class DialogiPätkänMuokkaus {
                 for (int i = 0; i < dialogiTekstiValikko.size(); i++) {
                     Nappi n = dialogiTekstiValikko.get(i);
                     if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                        //if (((Teksti)n.annaSisältö()).annaTeksti().startsWith("V:") && i == dialogiTekstiValikko.size()-1) {
-                        if (i == dialogiTekstiValikko.size()-1) {
-                            DialogiIkkunat.viestiIkkuna("Ominaisuus tulossa", "Valintojen muokkaus tulossa myöhemmin. Jos haluat tehdä valintaikkunoita, syötä ne .kst-tiedostoon suoraan.", "ok", "info", päivitäDialogiTekstit);
+                        if (((Teksti)n.annaSisältö()).annaTeksti().startsWith("V:") && i == dialogiTekstiValikko.size()-1) {
+                            DialogiValinnanMuokkaus.avaaDialogiValinnanMuokkaus();
+                            //DialogiIkkunat.viestiIkkuna("Ominaisuus tulossa", "Valintojen muokkaus tulossa myöhemmin. Jos haluat tehdä valintaikkunoita, syötä ne .kst-tiedostoon suoraan.", "ok", "info", päivitäDialogiTekstit);
                             break;
                         }
                         else {
-                            DialogiTekstinMuokkaus.avaaDialogiTekstinMuokkaus(i);
+                            DialogiSivunMuokkaus.avaaDialogiTekstinMuokkaus(i);
                             break;
                         }
                     }
@@ -135,6 +150,10 @@ public class DialogiPätkänMuokkaus {
             otsikkoTeksti = new Teksti("dialogin nimi", Väri.white, 800, 48);
             otsikko.päivitäSisältö(otsikkoTeksti);
         }
+        if (päivitäDialogiTekstit) {
+            luoDialogiTekstiValikko();
+            päivitäDialogiTekstit = false;
+        }
     }
 
     protected static void renderöi(Shader shader, Ikkuna window) {
@@ -147,10 +166,6 @@ public class DialogiPätkänMuokkaus {
                 otsikko.päivitäSisältö(t);
             }
             otsikko.renderöi(shader, window);
-            if (päivitäDialogiTekstit) {
-                luoDialogiTekstiValikko();
-                päivitäDialogiTekstit = false;
-            }
 
             int dialogiIndeksi = 0;
             for (int i = 0; i < dialogiTekstiValikko.size(); i++) {
@@ -175,10 +190,12 @@ public class DialogiPätkänMuokkaus {
             nuoliYlösNappi.renderöi(shader, window);
             nuoliAlasNappi.renderöi(shader, window);
             poistaDialogiNappi.renderöi(shader, window);
+            lisääValintaNappi.renderöi(shader, window);
 
             okNappi.renderöi(shader, window);
 
             poistaDialogiNappi.renderöiTooltip(shader, window);
+            lisääValintaNappi.renderöiTooltip(shader, window);
         }
         catch (Exception e) {
             e.printStackTrace();

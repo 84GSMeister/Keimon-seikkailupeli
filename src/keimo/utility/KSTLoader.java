@@ -1,7 +1,9 @@
 package keimo.utility;
 
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
+import keimo.keimoengine.ruudut.LatausRuutu;
 import keimo.seikkailupeli.Peli;
+import keimo.seikkailupeli.assets.PeliTiedosto;
 import keimo.seikkailupeli.assets.dialogi.VuoropuheDialogiPätkä;
 import keimo.seikkailupeli.assets.huone.Huone;
 import keimo.seikkailupeli.assets.tarina.TarinaPätkä;
@@ -13,6 +15,8 @@ import keimo.seikkailupeli.objektit.maastot.*;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.Charset;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -23,206 +27,207 @@ import java.util.Scanner;
 
 public class KSTLoader {
 
-    public static void lataaAsetuksetKST(String tiedostoPolku) {
+    private static void päivitäLatausTila(int prosentti, String status) {
+        // Vain latausruutua varten. Tämän voi ignorata, jos latauksen tilaa ei voida/haluta näyttää.
+        LatausRuutu.päivitäLatauksenTila(status, prosentti);
+    }
+
+    public static String lataaKST(String tiedostoPolku) {
+        päivitäLatausTila(50, "Ladataan kenttiä");
+        double alkuAika = System.nanoTime();
         try {
+            String kokoTiedostoString = "";
             File tiedosto = new File(tiedostoPolku);
-            String asetuksetMerkkijonona = "";
             Path path = FileSystems.getDefault().getPath(tiedosto.getPath());
             Charset charset = Charset.forName("UTF-8");
             BufferedReader read = Files.newBufferedReader(path, charset);
             String tarkastettavaRivi = null;
-            if ((tarkastettavaRivi = read.readLine()) != null) {
-                tarkastettavaRivi = read.readLine();
-                if (!tarkastettavaRivi.startsWith("<KEIMO>")) {
-                    System.out.println(tarkastettavaRivi);
+            tarkastettavaRivi = read.readLine();
+            boolean keimoTag = false;
+            while ((tarkastettavaRivi != null)) {
+                if (tarkastettavaRivi.startsWith("<KEIMO>")) {
+                    keimoTag = true;
+                }
+                if (tarkastettavaRivi.startsWith("</KEIMO>")) {
+                    break;
+                }
+                else {
+                    tarkastettavaRivi = read.readLine();
+                    if (keimoTag) kokoTiedostoString += tarkastettavaRivi + "\n";
                 }
             }
+            if (!keimoTag) {
+                DialogiIkkunat.viestiIkkuna("Ei-tuettu tiedosto", "Tiedosto \"" + tiedostoPolku + "\" ei ole kelvollinen KST-tiedosto.\n\nTiedostosta ei löytynyt kst-tiedoston rakennetta. Tiedosto on todenäköisesti vioittunut tai sitä on muokattu muuten kuin Keimon Seikkailupelin editorilla.", "ok", "error", false);
+            }
             read.close();
-            read = Files.newBufferedReader(path, charset);
-            tarkastettavaRivi = read.readLine();
+            double loppuAika = System.nanoTime();
+            System.out.println("tiedoston lukuaika: " + (loppuAika-alkuAika)/1_000_000 + " ms");
+            return kokoTiedostoString;
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
+    }
+
+    public static PeliTiedosto lataaPelitiedosto(String kokoTiedostoString) {
+        päivitäLatausTila(55, "Parsitaan KST-pelitiedostoa");
+        double alkuAika = System.nanoTime();
+        String asetuksetString = "";
+        String[] huoneetString;
+        String[] tarinatString;
+        String[] dialogitString;
+        int huoneidenMääräTiedostossa = 0;
+        int tarinaDialogienMääräTiedostossa = 0;
+        int vuoropuheDialogienMääräTiedostossa = 0;
+        HashMap<Integer, Huone> huoneKartta = new HashMap<>();
+        HashMap<Integer, TarinaPätkä> tarinaKartta = new HashMap<>();
+        HashMap<Integer, VuoropuheDialogiPätkä> dialogiKartta = new HashMap<>();
+        BufferedReader reader = new BufferedReader(new StringReader(kokoTiedostoString));
+        String tarkastettavaRivi = null;
+        Peli.annaHuoneKartta().clear();
+
+        try {
+            while ((tarkastettavaRivi = reader.readLine()) != null) {
+                if (tarkastettavaRivi.startsWith("Huone ")) {
+                    huoneidenMääräTiedostossa++;
+                }
+                else if (tarkastettavaRivi.startsWith("Tarina ")) {
+                    tarinaDialogienMääräTiedostossa++;
+                }
+                else if (tarkastettavaRivi.startsWith("Dialogi ")) {
+                    vuoropuheDialogienMääräTiedostossa++;
+                }
+            }
+            reader.close();
+        }
+        catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+
+        try {
+            päivitäLatausTila(60, "Luodaan asetukset");
+            reader = new BufferedReader(new StringReader(kokoTiedostoString));
+            tarkastettavaRivi = reader.readLine();
             while ((tarkastettavaRivi != null)) {
                 if (tarkastettavaRivi.startsWith("Asetukset")) {
                     while (tarkastettavaRivi != null) {
-                        asetuksetMerkkijonona += tarkastettavaRivi + "\n";
+                        asetuksetString += tarkastettavaRivi + "\n";
                         if (tarkastettavaRivi.startsWith("/Asetukset")) {
                             break;
                         }
-                        tarkastettavaRivi = read.readLine();
+                        tarkastettavaRivi = reader.readLine();
                     }
                 }
-                else if (tarkastettavaRivi.startsWith("</KEIMO>")) {
-                    break;
-                }
                 else {
-                    tarkastettavaRivi = read.readLine();
+                    tarkastettavaRivi = reader.readLine();
                 }
             }
-            read.close();
-            Peli.annaHuoneKartta().clear();
-            lataaAsetuksetMerkkijonosta(asetuksetMerkkijonona);
+            reader.close();
+            lataaAsetuksetMerkkijonosta(asetuksetString);
         }
-        catch (Exception e) {
-            e.printStackTrace();
+        catch (IOException ioe) {
+            ioe.printStackTrace();
         }
-    }
 
-    public static HashMap<Integer, Huone> lataaKentätKST(String tiedostoPolku) {
         try {
-            File tiedosto = new File(tiedostoPolku);
-            String[] huoneetMerkkijonoina;
-            int huoneidenMääräTiedostossa = 0;
-            Path path = FileSystems.getDefault().getPath(tiedosto.getPath());
-            Charset charset = Charset.forName("UTF-8");
-            BufferedReader read = Files.newBufferedReader(path, charset);
-            String tarkastettavaRivi = null;
-            if ((tarkastettavaRivi = read.readLine()) != null) {
-                tarkastettavaRivi = read.readLine();
-                if (!tarkastettavaRivi.startsWith("<KEIMO>")) {
-                    System.out.println(tarkastettavaRivi);
-                }
-            }
-            while ((tarkastettavaRivi = read.readLine()) != null) {
-                if (tarkastettavaRivi.startsWith("Huone ")) {
-                    huoneidenMääräTiedostossa++;
-                }
-            }
-            huoneetMerkkijonoina = new String[huoneidenMääräTiedostossa];
-            huoneidenMääräTiedostossa = 0;
-            read.close();
-            read = Files.newBufferedReader(path, charset);
-            tarkastettavaRivi = read.readLine();
+            // Luo string array huonelistaa varten
+            päivitäLatausTila(65, "Luodaan kentät");
+            huoneetString = new String[huoneidenMääräTiedostossa];
+            int huoneIndeksi = 0;
+            reader = new BufferedReader(new StringReader(kokoTiedostoString));
+            tarkastettavaRivi = reader.readLine();
             while ((tarkastettavaRivi != null)) {
                 if (tarkastettavaRivi.startsWith("Huone ")) {
-                    huoneidenMääräTiedostossa++;
-                    huoneetMerkkijonoina[huoneidenMääräTiedostossa-1] = "";
+                    huoneetString[huoneIndeksi] = "";
                     while (tarkastettavaRivi != null) {
-                        huoneetMerkkijonoina[huoneidenMääräTiedostossa-1] += tarkastettavaRivi + "\n";
+                        huoneetString[huoneIndeksi] += tarkastettavaRivi + "\n";
                         if (tarkastettavaRivi.startsWith("/Huone")) {
                             break;
                         }
-                        tarkastettavaRivi = read.readLine();
+                        tarkastettavaRivi = reader.readLine();
                     }
-                }
-                else if (tarkastettavaRivi.startsWith("</KEIMO>")) {
-                    break;
+                    huoneIndeksi++;
                 }
                 else {
-                    tarkastettavaRivi = read.readLine();
+                    tarkastettavaRivi = reader.readLine();
                 }
             }
-            read.close();
-            return KSTLoader.luoHuoneKarttaMerkkijonosta(huoneetMerkkijonoina);
+            reader.close();
+            huoneKartta = luoHuoneKarttaMerkkijonosta(huoneetString);
         }
-        catch (Exception e) {
-            e.printStackTrace();
-            return null;
+        catch (IOException ioe) {
+            ioe.printStackTrace();
         }
-    }
 
-    public static HashMap<String, TarinaPätkä> lataaTarinatKST(String tiedostoPolku) {
         try {
-            File tiedosto = new File(tiedostoPolku);
-            String[] tarinaDialogitMerkkijonoina;
-            int tarinaDialogienMääräTiedostossa = 0;
-            Path path = FileSystems.getDefault().getPath(tiedosto.getPath());
-            Charset charset = Charset.forName("UTF-8");
-            BufferedReader read = Files.newBufferedReader(path, charset);
-            String tarkastettavaRivi = null;
-            if ((tarkastettavaRivi = read.readLine()) != null) {
-                tarkastettavaRivi = read.readLine();
-                if (!tarkastettavaRivi.startsWith("<KEIMO>")) {
-                    System.out.println(tarkastettavaRivi);
-                }
-            }
-            while ((tarkastettavaRivi = read.readLine()) != null) {
-                if (tarkastettavaRivi.startsWith("Tarina ")) {
-                    tarinaDialogienMääräTiedostossa++;
-                }
-            }
-            tarinaDialogitMerkkijonoina = new String[tarinaDialogienMääräTiedostossa];
-            tarinaDialogienMääräTiedostossa = 0;
-            read.close();
-            read = Files.newBufferedReader(path, charset);
-            tarkastettavaRivi = read.readLine();
+            // Luo string array tarinalistaa varten
+            päivitäLatausTila(70, "Luodaan tarinapätkät");
+            tarinatString = new String[tarinaDialogienMääräTiedostossa];
+            int tarinaIndeksi = 0;
+            reader = new BufferedReader(new StringReader(kokoTiedostoString));
+            tarkastettavaRivi = reader.readLine();
             while ((tarkastettavaRivi != null)) {
                 if (tarkastettavaRivi.startsWith("Tarina ")) {
-                    tarinaDialogienMääräTiedostossa++;
-                    tarinaDialogitMerkkijonoina[tarinaDialogienMääräTiedostossa-1] = "";
+                    tarinatString[tarinaIndeksi] = "";
                     while (tarkastettavaRivi != null) {
-                        tarinaDialogitMerkkijonoina[tarinaDialogienMääräTiedostossa-1] += tarkastettavaRivi + "\n";
+                        tarinatString[tarinaIndeksi] += tarkastettavaRivi + "\n";
                         if (tarkastettavaRivi.startsWith("/Tarina")) {
                             break;
                         }
-                        tarkastettavaRivi = read.readLine();
+                        tarkastettavaRivi = reader.readLine();
                     }
-                }
-                else if (tarkastettavaRivi.startsWith("</KEIMO>")) {
-                    break;
+                    tarinaIndeksi++;
                 }
                 else {
-                    tarkastettavaRivi = read.readLine();
+                    tarkastettavaRivi = reader.readLine();
                 }
             }
-            read.close();
-            return KSTLoader.luoTarinaKarttaMerkkijonosta(tarinaDialogitMerkkijonoina);
+            reader.close();
+            tarinaKartta = luoTarinaKarttaMerkkijonosta(tarinatString);
         }
-        catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
 
-    public static HashMap<String, VuoropuheDialogiPätkä> lataaDialogitKST(String tiedostoPolku) {
+        catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+
         try {
-            File tiedosto = new File(tiedostoPolku);
-            String[] vuoropuheDialogitMerkkijonoina;
-            int vuoropuheDialogienMääräTiedostossa = 0;
-            Path path = FileSystems.getDefault().getPath(tiedosto.getPath());
-            Charset charset = Charset.forName("UTF-8");
-            BufferedReader read = Files.newBufferedReader(path, charset);
-            String tarkastettavaRivi = null;
-            if ((tarkastettavaRivi = read.readLine()) != null) {
-                tarkastettavaRivi = read.readLine();
-                if (!tarkastettavaRivi.startsWith("<KEIMO>")) {
-                    System.out.println(tarkastettavaRivi);
-                }
-            }
-            while ((tarkastettavaRivi = read.readLine()) != null) {
-                if (tarkastettavaRivi.startsWith("Dialogi ")) {
-                    vuoropuheDialogienMääräTiedostossa++;
-                }
-            }
-            vuoropuheDialogitMerkkijonoina = new String[vuoropuheDialogienMääräTiedostossa];
-            vuoropuheDialogienMääräTiedostossa = 0;
-            read.close();
-            read = Files.newBufferedReader(path, charset);
-            tarkastettavaRivi = read.readLine();
+            // Luo string array dialogilistaa varten
+            päivitäLatausTila(75, "Luodaan dialogit");
+            dialogitString = new String[vuoropuheDialogienMääräTiedostossa];
+            int dialogiIndeksi = 0;
+            reader = new BufferedReader(new StringReader(kokoTiedostoString));
+            tarkastettavaRivi = reader.readLine();
             while ((tarkastettavaRivi != null)) {
                 if (tarkastettavaRivi.startsWith("Dialogi ")) {
-                    vuoropuheDialogienMääräTiedostossa++;
-                    vuoropuheDialogitMerkkijonoina[vuoropuheDialogienMääräTiedostossa-1] = "";
+                    dialogitString[dialogiIndeksi] = "";
                     while (tarkastettavaRivi != null) {
-                        vuoropuheDialogitMerkkijonoina[vuoropuheDialogienMääräTiedostossa-1] += tarkastettavaRivi + "\n";
+                        dialogitString[dialogiIndeksi] += tarkastettavaRivi + "\n";
                         if (tarkastettavaRivi.startsWith("/Dialogi")) {
                             break;
                         }
-                        tarkastettavaRivi = read.readLine();
+                        tarkastettavaRivi = reader.readLine();
                     }
+                    dialogiIndeksi++;
                 }
                 else if (tarkastettavaRivi.startsWith("</KEIMO>")) {
                     break;
                 }
                 else {
-                    tarkastettavaRivi = read.readLine();
+                    tarkastettavaRivi = reader.readLine();
                 }
             }
-            read.close();
-            return KSTLoader.luoDialogiKarttaMerkkijonosta(vuoropuheDialogitMerkkijonoina);
+            reader.close();
+            dialogiKartta = luoDialogiKarttaMerkkijonosta(dialogitString);
         }
-        catch (Exception e) {
-            e.printStackTrace();
-            return null;
+
+        catch (IOException ioe) {
+            ioe.printStackTrace();
         }
+
+        double loppuAika = System.nanoTime();
+        System.out.println("tekstin parsimisaika: " + (loppuAika-alkuAika)/1_000_000 + " ms");
+        return new PeliTiedosto(huoneKartta, tarinaKartta, dialogiKartta);
     }
 
     private static void lataaAsetuksetMerkkijonosta(String asetusMerkkijono) {
@@ -292,6 +297,45 @@ public class KSTLoader {
         try {
             KenttäKohde.nollaaObjektiId();
             for (String s : huoneMerkkijonot) {
+                uusiHuoneenId = 0;
+                uusiHuoneenKoko = 10;
+                uusiHuoneenNimi = "";
+                uusiHuoneenAlue = "";
+                uusiHuoneenTaustanPolku = "";
+                uusiHuoneenTarinanTunniste = null;
+                uusiHuoneenVaadittuTavoite = null;
+                uusiMusa = null;
+
+                luotavaObjekti = "";
+                luotavanObjektinX = 0;
+                luotavanObjektinY = 0;
+                luotavanObjektinOminaisuusLista.clear();
+                uusiObjektiLista.clear();
+
+                luotavaMaasto = "";
+                luotavanMaastonX = 0;
+                luotavanMaastonY = 0;
+                luotavanMaastonOminaisuusLista.clear();
+                uusiMaastoLista.clear();
+
+                luotavaNPC = "";
+                luotavanNPCnX = 0;
+                luotavanNPCnY = 0;
+                luotavanNPCnOminaisuusLista.clear();
+                uusiNPCLista.clear();
+
+                uusiWarpVasen = false;
+                uusiWarpVasenHuoneId = 0;
+                uusiWarpOikea = false;
+                uusiWarpOikeaHuoneId = 0;
+                uusiWarpAlas = false;
+                uusiWarpAlasHuoneId = 0;
+                uusiWarpYlös = false;
+                uusiWarpYlösHuoneId = 0;
+
+                rivejäTarkastettu = 7;
+                idTarkistus = "";
+
                 Scanner sc = new Scanner(s);
                 try {
                     while (sc.hasNextLine()) {
@@ -596,349 +640,9 @@ public class KSTLoader {
         return uusiHuoneKartta;
     }
 
-    public static Huone luoHuoneMerkkijonosta(String merkkijono, int id) {
-        int uusiHuoneenId = id;
-        int uusiHuoneenKoko = 10;
-        String uusiHuoneenNimi = "";
-        String uusiHuoneenAlue = "";
-        String uusiHuoneenTaustanPolku = "";
-        String uusiHuoneenTarinanTunniste = null;
-        String uusiHuoneenVaadittuTavoite = null;
-        String uusiMusa = null;
-
-        String luotavaObjekti = "";
-        int luotavanObjektinX = 0;
-        int luotavanObjektinY = 0;
-        ArrayList<String> luotavanObjektinOminaisuusLista = new ArrayList<>();
-        ArrayList<KenttäKohde> uusiObjektiLista = new ArrayList<>();
-
-        String luotavaMaasto = "";
-        int luotavanMaastonX = 0;
-        int luotavanMaastonY = 0;
-        ArrayList<String> luotavanMaastonOminaisuusLista = new ArrayList<>();
-        ArrayList<Maasto> uusiMaastoLista = new ArrayList<>();
-
-        String luotavaNPC = "";
-        int luotavanNPCnX = 0;
-        int luotavanNPCnY = 0;
-        ArrayList<String> luotavanNPCnOminaisuusLista = new ArrayList<>();
-        ArrayList<Entity> uusiNPCLista = new ArrayList<>();
-
-        boolean uusiWarpVasen = false;
-        int uusiWarpVasenHuoneId = 0;
-        boolean uusiWarpOikea = false;
-        int uusiWarpOikeaHuoneId = 0;
-        boolean uusiWarpAlas = false;
-        int uusiWarpAlasHuoneId = 0;
-        boolean uusiWarpYlös = false;
-        int uusiWarpYlösHuoneId = 0;
-
-        int rivejäTarkastettu = 0;
-        try {
-            KenttäKohde.nollaaObjektiId();
-            //for (String s : huoneMerkkijonot) {
-                Scanner sc = new Scanner(merkkijono);
-                while (sc.hasNextLine()) {
-                    String tarkastettavaRivi = sc.nextLine();
-                    rivejäTarkastettu++;
-                    if (tarkastettavaRivi.startsWith("Huone")) {
-                        //uusiHuoneenId = Integer.parseInt(tarkastettavaRivi.substring(6, tarkastettavaRivi.length() -1));
-                    }
-                    else if (tarkastettavaRivi.contains("#koko:")) {
-                        try {
-                            uusiHuoneenKoko = Integer.parseInt(tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1));
-                        }
-                        catch (NumberFormatException nfe) {
-                            System.out.println("Virheellinen koko. Asetetaan huoneen " + uusiHuoneenId + " kooksi 10.");
-                            uusiHuoneenKoko = 10;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#nimi:")) {
-                        uusiHuoneenNimi = tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1);
-                    }
-                    else if (tarkastettavaRivi.contains("#alue:")) {
-                        uusiHuoneenAlue = tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1);
-                    }
-                    else if (tarkastettavaRivi.contains("#tausta:")) {
-                        uusiHuoneenTaustanPolku = tarkastettavaRivi.substring(13, tarkastettavaRivi.length() -1);
-                    }
-                    else if (tarkastettavaRivi.contains("#musa:")) {
-                        uusiMusa = tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1);
-                    }
-
-                    else if (tarkastettavaRivi.contains("#warp_vasen:")) {
-                        try {
-                            uusiWarpVasenHuoneId = Integer.parseInt(tarkastettavaRivi.substring(17, tarkastettavaRivi.length() -1));
-                            uusiWarpVasen = true;
-                        }
-                        catch (NumberFormatException e) {
-                            uusiWarpVasen = false;
-                        }
-                        catch (StringIndexOutOfBoundsException e) {
-                            uusiWarpVasen = false;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#warp_oikea:")) {
-                        try {
-                            uusiWarpOikeaHuoneId = Integer.parseInt(tarkastettavaRivi.substring(17, tarkastettavaRivi.length() -1));
-                            uusiWarpOikea = true;
-                        }
-                        catch (NumberFormatException e) {
-                            uusiWarpOikea = false;
-                        }
-                        catch (StringIndexOutOfBoundsException e) {
-                            uusiWarpOikea = false;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#warp_alas:")) {
-                        try {
-                            uusiWarpAlasHuoneId = Integer.parseInt(tarkastettavaRivi.substring(16, tarkastettavaRivi.length() -1));
-                            uusiWarpAlas = true;
-                        }
-                        catch (NumberFormatException e) {
-                            uusiWarpAlas = false;
-                        }
-                        catch (StringIndexOutOfBoundsException e) {
-                            uusiWarpAlas = false;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#warp_ylös:")) {
-                        try {
-                            uusiWarpYlösHuoneId = Integer.parseInt(tarkastettavaRivi.substring(16, tarkastettavaRivi.length() -1));
-                            uusiWarpYlös = true;
-                        }
-                        catch (NumberFormatException e) {
-                            uusiWarpYlös = false;
-                        }
-                        catch (StringIndexOutOfBoundsException e) {
-                            uusiWarpYlös = false;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#tarina:")) {
-                        try {
-                            uusiHuoneenTarinanTunniste = tarkastettavaRivi.substring(13, tarkastettavaRivi.length() -1);
-                            if (uusiHuoneenTarinanTunniste == null || uusiHuoneenTarinanTunniste == "") {
-                                uusiHuoneenTarinanTunniste = null;
-                            }
-                        }
-                        catch (IndexOutOfBoundsException e) {
-                            uusiHuoneenTarinanTunniste = null;
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#tavoite:")) {
-                        try {
-                            uusiHuoneenVaadittuTavoite = tarkastettavaRivi.substring(14, tarkastettavaRivi.length() -1);
-                            if (uusiHuoneenVaadittuTavoite == null || uusiHuoneenVaadittuTavoite == "") {
-                                uusiHuoneenVaadittuTavoite = null;
-                            }
-                        }
-                        catch (IndexOutOfBoundsException e) {
-                            uusiHuoneenVaadittuTavoite = null;
-                        }
-                    }
-
-                    if (tarkastettavaRivi.contains("#kenttä:")) {
-                        if (tarkastettavaRivi.contains("{")) {
-                            tarkastettavaRivi = sc.nextLine();
-                            rivejäTarkastettu++;
-                            while (!tarkastettavaRivi.contains("}")) {
-                                luotavaObjekti = "";
-                                luotavanObjektinX = 0;
-                                luotavanObjektinY = 0;
-                                if (tarkastettavaRivi.startsWith("        ")) {
-                                    if (luotavanObjektinOminaisuusLista.size() > 0) luotavanObjektinOminaisuusLista.clear();
-                                    if (tarkastettavaRivi.contains("_")) {
-                                        luotavaObjekti = tarkastettavaRivi.substring(8, tarkastettavaRivi.indexOf("_"));
-                                        int xAlkuIndeksi = tarkastettavaRivi.indexOf("_") +1;
-                                        int xLoppuIndeksi = tarkastettavaRivi.indexOf("_", xAlkuIndeksi);
-                                        luotavanObjektinX = Integer.parseInt(tarkastettavaRivi.substring(xAlkuIndeksi, xLoppuIndeksi));
-                                        int yAlkuIndeksi = xLoppuIndeksi +1;
-                                        int yLoppuIndeksi = tarkastettavaRivi.indexOf("+", yAlkuIndeksi);
-                                        if (yLoppuIndeksi == -1) {
-                                            yLoppuIndeksi = tarkastettavaRivi.indexOf(",", yAlkuIndeksi);
-                                            if (yLoppuIndeksi == -1) {
-                                                yLoppuIndeksi = tarkastettavaRivi.indexOf(";", yAlkuIndeksi);
-                                            }
-                                        }
-                                        luotavanObjektinY = Integer.parseInt(tarkastettavaRivi.substring(yAlkuIndeksi, yLoppuIndeksi));
-                                        if (tarkastettavaRivi.contains("+ominaisuudet:")) {
-                                            String ominaisuudetMerkkijonona = tarkastettavaRivi.substring(tarkastettavaRivi.indexOf("[") +1, tarkastettavaRivi.indexOf("]"));
-                                            for (int i = 0; i < tarkastettavaRivi.length()-1; i++) {
-                                                if (tarkastettavaRivi.charAt(i) == ']') {
-                                                    break;
-                                                }
-                                            }
-                                            String[] ominaisuudetArray = ominaisuudetMerkkijonona.split(",");
-                                            for (String ominaisuus : ominaisuudetArray) luotavanObjektinOminaisuusLista.add(ominaisuus);
-                                            uusiObjektiLista.add(luoObjektiTiedoilla(luotavaObjekti, luotavanObjektinX, luotavanObjektinY, true, luotavanObjektinOminaisuusLista));
-                                        }
-                                        else {
-                                            uusiObjektiLista.add(luoObjektiTiedoilla(luotavaObjekti, luotavanObjektinX, luotavanObjektinY, false, null));
-                                        }
-                                    }
-                                    else {
-                                        System.out.println("virheellinen objekti: " + tarkastettavaRivi);
-                                    }
-                                }
-                                if (sc.hasNextLine()) {
-                                    tarkastettavaRivi = sc.nextLine();
-                                    rivejäTarkastettu++;
-                                }
-                                else {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#maasto:")) {
-                        if (tarkastettavaRivi.contains("{")) {
-                            tarkastettavaRivi = sc.nextLine();
-                            rivejäTarkastettu++;
-                            while (!tarkastettavaRivi.contains("}")) {
-                                luotavaMaasto = "";
-                                luotavanMaastonX = 0;
-                                luotavanMaastonY = 0;
-                                if (tarkastettavaRivi.startsWith("        ")) {
-                                    if (luotavanMaastonOminaisuusLista.size() > 0) luotavanMaastonOminaisuusLista.clear();
-                                    if (tarkastettavaRivi.contains("_")) {
-                                        luotavaMaasto = tarkastettavaRivi.substring(8, tarkastettavaRivi.indexOf("_"));
-                                        int xAlkuIndeksi = tarkastettavaRivi.indexOf("_") +1;
-                                        int xLoppuIndeksi = tarkastettavaRivi.indexOf("_", xAlkuIndeksi);
-                                        luotavanMaastonX = Integer.parseInt(tarkastettavaRivi.substring(xAlkuIndeksi, xLoppuIndeksi));
-                                        int yAlkuIndeksi = xLoppuIndeksi +1;
-                                        int yLoppuIndeksi = tarkastettavaRivi.indexOf("+", yAlkuIndeksi);
-                                        if (yLoppuIndeksi == -1) {
-                                            yLoppuIndeksi = tarkastettavaRivi.indexOf(",", yAlkuIndeksi);
-                                            if (yLoppuIndeksi == -1) {
-                                                yLoppuIndeksi = tarkastettavaRivi.indexOf(";", yAlkuIndeksi);
-                                            }
-                                        }
-                                        luotavanMaastonY = Integer.parseInt(tarkastettavaRivi.substring(yAlkuIndeksi, yLoppuIndeksi));
-                                        if (tarkastettavaRivi.contains("+ominaisuudet:")) {
-                                            String ominaisuudetMerkkijonona = tarkastettavaRivi.substring(tarkastettavaRivi.indexOf("[") +1, tarkastettavaRivi.indexOf("]"));
-                                            for (int i = 0; i < tarkastettavaRivi.length()-1; i++) {
-                                                if (tarkastettavaRivi.charAt(i) == ']') {
-                                                    break;
-                                                }
-                                            }
-                                            String[] ominaisuudetArray = ominaisuudetMerkkijonona.split(",");
-                                            for (String ominaisuus : ominaisuudetArray) luotavanMaastonOminaisuusLista.add(ominaisuus);
-                                            uusiMaastoLista.add(luoMaastoTiedoilla(luotavaMaasto, luotavanMaastonX, luotavanMaastonY, true, luotavanMaastonOminaisuusLista));
-                                        }
-                                        else {
-                                            uusiMaastoLista.add(luoMaastoTiedoilla(luotavaMaasto, luotavanMaastonX, luotavanMaastonY, false, null));
-                                        }
-                                    }
-                                    else {
-                                        System.out.println("virheellinen tile: " + tarkastettavaRivi);
-                                    }
-                                }
-                                if (sc.hasNextLine()) {
-                                    tarkastettavaRivi = sc.nextLine();
-                                    rivejäTarkastettu++;
-                                }
-                                else {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    else if (tarkastettavaRivi.contains("#npc:")) {
-                        if (tarkastettavaRivi.contains("{")) {
-                            tarkastettavaRivi = sc.nextLine();
-                            rivejäTarkastettu++;
-                            while (!tarkastettavaRivi.contains("}")) {
-                                luotavaNPC = "";
-                                luotavanNPCnX = 0;
-                                luotavanNPCnY = 0;
-                                if (tarkastettavaRivi.startsWith("        ")) {
-                                    if (luotavanNPCnOminaisuusLista.size() > 0) luotavanNPCnOminaisuusLista.clear();
-                                    if (tarkastettavaRivi.contains("_")) {
-                                        luotavaNPC = tarkastettavaRivi.substring(8, tarkastettavaRivi.indexOf("_"));
-                                        int xAlkuIndeksi = tarkastettavaRivi.indexOf("_") +1;
-                                        int xLoppuIndeksi = tarkastettavaRivi.indexOf("_", xAlkuIndeksi);
-                                        luotavanNPCnX = Integer.parseInt(tarkastettavaRivi.substring(xAlkuIndeksi, xLoppuIndeksi));
-                                        int yAlkuIndeksi = xLoppuIndeksi +1;
-                                        int yLoppuIndeksi = tarkastettavaRivi.indexOf("+", yAlkuIndeksi);
-                                        if (yLoppuIndeksi == -1) {
-                                            yLoppuIndeksi = tarkastettavaRivi.indexOf(",", yAlkuIndeksi);
-                                            if (yLoppuIndeksi == -1) {
-                                                yLoppuIndeksi = tarkastettavaRivi.indexOf(";", yAlkuIndeksi);
-                                            }
-                                        }
-                                        luotavanNPCnY = Integer.parseInt(tarkastettavaRivi.substring(yAlkuIndeksi, yLoppuIndeksi));
-                                        if (tarkastettavaRivi.contains("+ominaisuudet:")) {
-                                            String ominaisuudetMerkkijonona = tarkastettavaRivi.substring(tarkastettavaRivi.indexOf("[") +1, tarkastettavaRivi.indexOf("]"));
-                                            for (int i = 0; i < tarkastettavaRivi.length()-1; i++) {
-                                                if (tarkastettavaRivi.charAt(i) == ']') {
-                                                    break;
-                                                }
-                                            }
-                                            String[] ominaisuudetArray = ominaisuudetMerkkijonona.split(",");
-                                            for (String ominaisuus : ominaisuudetArray) luotavanNPCnOminaisuusLista.add(ominaisuus);
-                                            uusiNPCLista.add(luoNPCTiedoilla(luotavaNPC, luotavanNPCnX, luotavanNPCnY, true, luotavanNPCnOminaisuusLista));
-                                        }
-                                        else {
-                                            uusiNPCLista.add(luoNPCTiedoilla(luotavaNPC, luotavanNPCnX, luotavanNPCnY, false, null));
-                                        }
-                                    }
-                                    else {
-                                        System.out.println("virheellinen entity: " + tarkastettavaRivi);
-                                    }
-                                }
-                                if (sc.hasNextLine()) {
-                                    tarkastettavaRivi = sc.nextLine();
-                                    rivejäTarkastettu++;
-                                }
-                                else {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-                Huone huone = new Huone(uusiHuoneenId, uusiHuoneenKoko, uusiHuoneenNimi, uusiHuoneenTaustanPolku, uusiHuoneenAlue, uusiObjektiLista, uusiMaastoLista, uusiNPCLista, uusiMusa, uusiHuoneenTarinanTunniste, uusiHuoneenVaadittuTavoite);
-                huone.päivitäReunawarppienTiedot(uusiWarpVasen, uusiWarpVasenHuoneId, uusiWarpOikea, uusiWarpOikeaHuoneId, uusiWarpAlas, uusiWarpAlasHuoneId, uusiWarpYlös, uusiWarpYlösHuoneId);
-                uusiObjektiLista.clear();
-                uusiMaastoLista.clear();
-                uusiNPCLista.clear();
-                uusiWarpVasen = false;
-                uusiWarpOikea = false;
-                uusiWarpAlas = false;
-                uusiWarpYlös = false;
-                sc.close();
-                return huone;
-            //}
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-            rivejäTarkastettu += 2;
-            String virheViesti = "";
-            virheViesti += ("Virheellinen rivi: " + rivejäTarkastettu + "\n\n");
-            virheViesti += ("huone: " + uusiHuoneenId + "\n");
-            virheViesti += ("nimi: " + uusiHuoneenNimi + "\n");
-            virheViesti += ("alue: " + uusiHuoneenAlue + "\n\n");
-            virheViesti += ("Virhe on todennäköisesti jossakin näistä: " + "\n");
-            virheViesti += ("viimeisin ladattu objekti: " + luotavaObjekti + "\n");
-            virheViesti += ("objektin X: " + luotavanObjektinX + "\n");
-            virheViesti += ("objektin Y: " + luotavanObjektinY + "\n");
-            virheViesti += ("viimeisin ladattu maasto: " + luotavaMaasto + "\n");
-            virheViesti += ("maaston X: " + luotavanMaastonX + "\n");
-            virheViesti += ("maaston Y: " + luotavanMaastonY + "\n");
-            virheViesti += ("viimeisin ladattu npc: " + luotavaNPC + "\n");
-            virheViesti += ("npc:n X: " + luotavanNPCnX + "\n");
-            virheViesti += ("npc:n Y: " + luotavanNPCnY + "\n\n");
-            virheViesti += ("^^Tyhjä, 0, 0 -> todennäköinen virhe");
-            System.out.println(virheViesti);
-            DialogiIkkunat.viestiIkkuna("Virhe ladatessa tiedostoa.", "Tiedostossa on virheellinen asettelu eikä kaikkia elementtejä voitu ladata.\nTämä johtuu todennäköisesti siitä, että tiedostoa on muokattu muuten kuin pelinsisäisellä editorilla tai tiedosto on yhteensopimaton nykyisen pelin/editorin version kanssa.\n\n" + virheViesti, "ok", "error", false);
-            return null;
-        }
-    }
-
-    public static HashMap<String, TarinaPätkä> luoTarinaKarttaMerkkijonosta(String[] tarinaMerkkijonot) {
+    public static HashMap<Integer, TarinaPätkä> luoTarinaKarttaMerkkijonosta(String[] tarinaMerkkijonot) {
         
-        HashMap<String, TarinaPätkä> uusiTarinaKartta = new HashMap<>();
-        ArrayList<Integer> käytetytIdt = new ArrayList<>();
+        HashMap<Integer, TarinaPätkä> uusiTarinaKartta = new HashMap<>();
 
         int uusiTarinanId = 0;
         String uusiTarinanNimi = "";
@@ -954,8 +658,6 @@ public class KSTLoader {
                     tarkastettavaRivi = sc.nextLine();
                     if (tarkastettavaRivi.startsWith("Tarina")) {
                         uusiTarinanId = Integer.parseInt(tarkastettavaRivi.substring(7, tarkastettavaRivi.length() -1));
-                        while (käytetytIdt.contains(uusiTarinanId)) uusiTarinanId++;
-                        käytetytIdt.add(uusiTarinanId);
                     }
                     else if (tarkastettavaRivi.contains("#nimi:")) {
                         uusiTarinanNimi = tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1);
@@ -985,7 +687,7 @@ public class KSTLoader {
                         }
                     }
                 }
-                uusiTarinaKartta.put(uusiTarinanNimi, new TarinaPätkä(uusiTarinanId, uusiTarinanNimi, uusiTarinanPituus, uudetTarinaPätkänKuvatiedostot, uudetTarinaPätkänTekstit));
+                uusiTarinaKartta.put(uusiTarinanId, new TarinaPätkä(uusiTarinanId, uusiTarinanNimi, uusiTarinanPituus, uudetTarinaPätkänKuvatiedostot, uudetTarinaPätkänTekstit));
                 sc.close();
             }
         }
@@ -1000,10 +702,9 @@ public class KSTLoader {
         return uusiTarinaKartta;
     }
 
-    public static HashMap<String, VuoropuheDialogiPätkä> luoDialogiKarttaMerkkijonosta(String[] dialogiMerkkijonot) {
+    public static HashMap<Integer, VuoropuheDialogiPätkä> luoDialogiKarttaMerkkijonosta(String[] dialogiMerkkijonot) {
         
-        HashMap<String, VuoropuheDialogiPätkä> uusiDialogiKartta = new HashMap<>();
-        ArrayList<Integer> käytetytIdt = new ArrayList<>();
+        HashMap<Integer, VuoropuheDialogiPätkä> uusiDialogiKartta = new HashMap<>();
 
         int uusiDialoginId = 0;
         String uusiDialoginNimi = "";
@@ -1027,8 +728,6 @@ public class KSTLoader {
                     tarkastettavaRivi = sc.nextLine();
                     if (tarkastettavaRivi.startsWith("Dialogi")) {
                         uusiDialoginId = Integer.parseInt(tarkastettavaRivi.substring(8, tarkastettavaRivi.length() -1));
-                        while (käytetytIdt.contains(uusiDialoginId)) uusiDialoginId++;
-                        käytetytIdt.add(uusiDialoginId);
                     }
                     else if (tarkastettavaRivi.contains("#nimi:")) {
                         uusiDialoginNimi = tarkastettavaRivi.substring(11, tarkastettavaRivi.length() -1);
@@ -1103,8 +802,8 @@ public class KSTLoader {
                         }
                     }
                 }
-                if (valinta) uusiDialogiKartta.put(uusiDialoginNimi, new VuoropuheDialogiPätkä(uusiDialoginId, uusiDialoginNimi, uusiDialoginPituus, uudetDialogiPätkänKuvatiedostot, uudetDialogiPätkänTekstit, uudetDialogiPätkänPuhujat, true, valinnanNimi, valinnanOtsikko, valinnanVaihtoehdot, vaihtoehtojenKohdedialogit, valinnanTriggerit));
-                else uusiDialogiKartta.put(uusiDialoginNimi, new VuoropuheDialogiPätkä(uusiDialoginId, uusiDialoginNimi, uusiDialoginPituus, uudetDialogiPätkänKuvatiedostot, uudetDialogiPätkänTekstit, uudetDialogiPätkänPuhujat, false, null, null, null, null, null));
+                if (valinta) uusiDialogiKartta.put(uusiDialoginId, new VuoropuheDialogiPätkä(uusiDialoginId, uusiDialoginNimi, uusiDialoginPituus, uudetDialogiPätkänKuvatiedostot, uudetDialogiPätkänTekstit, uudetDialogiPätkänPuhujat, true, valinnanNimi, valinnanOtsikko, valinnanVaihtoehdot, vaihtoehtojenKohdedialogit, valinnanTriggerit));
+                else uusiDialogiKartta.put(uusiDialoginId, new VuoropuheDialogiPätkä(uusiDialoginId, uusiDialoginNimi, uusiDialoginPituus, uudetDialogiPätkänKuvatiedostot, uudetDialogiPätkänTekstit, uudetDialogiPätkänPuhujat, false, null, null, null, null, null));
                 sc.close();
             }
         }
@@ -1119,19 +818,19 @@ public class KSTLoader {
         return uusiDialogiKartta;
     }
 
-    static KenttäKohde luoObjektiTiedoilla(String objektinNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
+    private static KenttäKohde luoObjektiTiedoilla(String objektinNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
         return KenttäKohde.luoObjektiTiedoilla(objektinNimi, sijX, sijY, ominaisuusLista);
     }
 
-    static Maasto luoMaastoTiedoilla(String maastonNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
+    private static Maasto luoMaastoTiedoilla(String maastonNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
         return Maasto.luoMaastoTiedoilla(maastonNimi, sijX, sijY, ominaisuusLista);
     }
 
-    static Entity luoNPCTiedoilla(String npcnNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
+    private static Entity luoNPCTiedoilla(String npcnNimi, int sijX, int sijY, boolean lisäOminaisuudet, ArrayList<String> ominaisuusLista) {
         return Entity.luoEntityTiedoilla(npcnNimi, sijX, sijY, ominaisuusLista);
     }
 
-    public static String luoMerkkijonotHuonekartasta(HashMap<Integer, Huone> huoneKartta, HashMap<String, TarinaPätkä> tarinaKartta, HashMap<String, VuoropuheDialogiPätkä> dialogiKartta) {
+    public static String luoMerkkijonotHuonekartasta(HashMap<Integer, Huone> huoneKartta, HashMap<Integer, TarinaPätkä> tarinaKartta, HashMap<Integer, VuoropuheDialogiPätkä> dialogiKartta) {
         String kokoTiedostoMerkkijonona = "";
         kokoTiedostoMerkkijonona += "<KEIMO>\n\n";
         kokoTiedostoMerkkijonona += "Asetukset:" + "\n    ";
@@ -1153,39 +852,20 @@ public class KSTLoader {
             if (huoneKartta.get(i).annaReunaWarppiTiedot(Suunta.VASEN)) {
                 huoneetMerkkijonoina[i] += "#warp_vasen: " + huoneKartta.get(i).annaReunaWarpinKohdeId(Suunta.VASEN) + ";" + "\n    ";
             }
-            else {
-                huoneetMerkkijonoina[i] += "#warp_vasen: " + ";" + "\n    ";
-            }
             if (huoneKartta.get(i).annaReunaWarppiTiedot(Suunta.OIKEA)) {
                 huoneetMerkkijonoina[i] += "#warp_oikea: " + huoneKartta.get(i).annaReunaWarpinKohdeId(Suunta.OIKEA) + ";" + "\n    ";
-            }
-            else {
-                huoneetMerkkijonoina[i] += "#warp_oikea: " + ";" + "\n    ";
             }
             if (huoneKartta.get(i).annaReunaWarppiTiedot(Suunta.ALAS)) {
                 huoneetMerkkijonoina[i] += "#warp_alas: " + huoneKartta.get(i).annaReunaWarpinKohdeId(Suunta.ALAS) + ";" + "\n    ";
             }
-            else {
-                huoneetMerkkijonoina[i] += "#warp_alas: " + ";" + "\n    ";
-            }
             if (huoneKartta.get(i).annaReunaWarppiTiedot(Suunta.YLÖS)) {
                 huoneetMerkkijonoina[i] += "#warp_ylös: " + huoneKartta.get(i).annaReunaWarpinKohdeId(Suunta.YLÖS) + ";" + "\n    ";
             }
-            else {
-                huoneetMerkkijonoina[i] += "#warp_ylös: " + ";" + "\n    ";
-            }
-
             if (huoneKartta.get(i).annaTarinaRuudunLataus()) {
                 huoneetMerkkijonoina[i] += "#tarina: " + huoneKartta.get(i).annaTarinaRuudunTunniste() + ";" + "\n    ";
             }
-            else {
-                huoneetMerkkijonoina[i] += "#tarina: " + ";" + "\n    ";
-            }
             if (huoneKartta.get(i).annaTavoiteVaatimus()) {
                 huoneetMerkkijonoina[i] += "#tavoite: " + huoneKartta.get(i).annaVaaditunTavoitteenTunniste() + ";" + "\n    ";
-            }
-            else {
-                huoneetMerkkijonoina[i] += "#tavoite: " + ";" + "\n    ";
             }
 
             try {
@@ -1194,7 +874,6 @@ public class KSTLoader {
                     for (KenttäKohde k : kk) {
                         if (k != null) {
                             huoneetMerkkijonoina[i] += "        " + k.annaNimi() + "_" + k.annaSijX() + "_" + k.annaSijY();
-                            //if (k.onkoLisäOminaisuuksia()) {
                             if (k.annaLisäOminaisuudet().size() > 0) {
                                 huoneetMerkkijonoina[i] += "+ominaisuudet:[";
                                 for (String s : k.annaLisäOminaisuudet()) {
@@ -1224,7 +903,6 @@ public class KSTLoader {
                     for (Maasto m : mm) {
                         if (m != null) {
                             huoneetMerkkijonoina[i] += "        " + m.annaNimi() + "_" + m.annaSijX() + "_" + m.annaSijY();
-                            //if (m.onkoLisäOminaisuuksia()) {
                             if (m.annaLisäOminaisuudet().size() > 0) {
                                 huoneetMerkkijonoina[i] += "+ominaisuudet:[";
                                 for (String s : m.annaLisäOminaisuudet()) {
@@ -1259,7 +937,6 @@ public class KSTLoader {
                             else {
                                 huoneetMerkkijonoina[i] += "        " + n.annaNimi();
                             }
-                            //if (n.onkoLisäOminaisuuksia()) {
                             if (n.annaLisäOminaisuudet().size() > 0) {
                                 huoneetMerkkijonoina[i] += "+ominaisuudet:[";
                                 for (String s : n.annaLisäOminaisuudet()) {
@@ -1288,9 +965,9 @@ public class KSTLoader {
             kokoTiedostoMerkkijonona += "/Huone" + "\n";
         }
         if (tarinaKartta != null) {
-            String[] tarinaDialogitMerkkijonoina = new String[Peli.peliTiedosto.annaTarinaKartta().size()];
+            String[] tarinaDialogitMerkkijonoina = new String[tarinaKartta.size()];
             Object[] tarinanTunnisteet = tarinaKartta.keySet().toArray();
-            for (int i = 0; i < Peli.peliTiedosto.annaTarinaKartta().size(); i++) {
+            for (int i = 0; i < tarinaKartta.size(); i++) {
                 tarinaDialogitMerkkijonoina[i] = "";
                 tarinaDialogitMerkkijonoina[i] += "Tarina " + tarinaKartta.get(tarinanTunnisteet[i]).annaId() + ":" + "\n    ";
                 tarinaDialogitMerkkijonoina[i] += "#nimi: " + tarinaKartta.get(tarinanTunnisteet[i]).annaNimi() + ";" + "\n    ";
@@ -1317,9 +994,9 @@ public class KSTLoader {
             }
         }
         if (dialogiKartta != null) {
-            String[] vuoropuheDialogitMerkkijonoina = new String[Peli.peliTiedosto.annaDialogiKartta().size()];
+            String[] vuoropuheDialogitMerkkijonoina = new String[dialogiKartta.size()];
             Object[] dialoginTunnisteet = dialogiKartta.keySet().toArray();
-            for (int i = 0; i < Peli.peliTiedosto.annaDialogiKartta().size(); i++) {
+            for (int i = 0; i < dialogiKartta.size(); i++) {
                 vuoropuheDialogitMerkkijonoina[i] = "";
                 vuoropuheDialogitMerkkijonoina[i] += "Dialogi " + dialogiKartta.get(dialoginTunnisteet[i]).annaId() + ":" + "\n    ";
                 vuoropuheDialogitMerkkijonoina[i] += "#nimi: " + dialogiKartta.get(dialoginTunnisteet[i]).annaTunniste() + ";" + "\n    ";
@@ -1358,159 +1035,6 @@ public class KSTLoader {
                 kokoTiedostoMerkkijonona += "/Dialogi" + "\n";
             }
         }
-
-        kokoTiedostoMerkkijonona += "\n</KEIMO>";
-        return kokoTiedostoMerkkijonona;
-    }
-
-    public static String luoMerkkijonoHuoneesta(HashMap<Integer, Huone> huoneKartta, int id) {
-        String kokoTiedostoMerkkijonona = "";
-        kokoTiedostoMerkkijonona += "<KEIMO>\n\n";
-        String huoneetMerkkijonoina = "";
-        huoneetMerkkijonoina = "";
-        huoneetMerkkijonoina += "Huone " + huoneKartta.get(id).annaId() + ":" + "\n    ";
-        huoneetMerkkijonoina += "#koko: " + huoneKartta.get(id).annaKoko() + ";" + "\n    ";
-        huoneetMerkkijonoina += "#nimi: " + huoneKartta.get(id).annaNimi() + ";" + "\n    ";
-        huoneetMerkkijonoina += "#alue: " + huoneKartta.get(id).annaAlue() + ";" + "\n    ";
-        huoneetMerkkijonoina += "#tausta: " + huoneKartta.get(id).annaTaustanPolku() + ";" + "\n    ";
-        huoneetMerkkijonoina += "#musa: " + huoneKartta.get(id).annaHuoneenMusa() + ";" + "\n    ";
-
-        if (huoneKartta.get(id).annaReunaWarppiTiedot(Suunta.VASEN)) {
-            huoneetMerkkijonoina += "#warp_vasen: " + huoneKartta.get(id).annaReunaWarpinKohdeId(Suunta.VASEN) + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#warp_vasen: " + ";" + "\n    ";
-        }
-        if (huoneKartta.get(id).annaReunaWarppiTiedot(Suunta.OIKEA)) {
-            huoneetMerkkijonoina += "#warp_oikea: " + huoneKartta.get(id).annaReunaWarpinKohdeId(Suunta.OIKEA) + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#warp_oikea: " + ";" + "\n    ";
-        }
-        if (huoneKartta.get(id).annaReunaWarppiTiedot(Suunta.ALAS)) {
-            huoneetMerkkijonoina += "#warp_alas: " + huoneKartta.get(id).annaReunaWarpinKohdeId(Suunta.ALAS) + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#warp_alas: " + ";" + "\n    ";
-        }
-        if (huoneKartta.get(id).annaReunaWarppiTiedot(Suunta.YLÖS)) {
-            huoneetMerkkijonoina += "#warp_ylös: " + huoneKartta.get(id).annaReunaWarpinKohdeId(Suunta.YLÖS) + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#warp_ylös: " + ";" + "\n    ";
-        }
-
-        if (huoneKartta.get(id).annaTarinaRuudunLataus()) {
-            huoneetMerkkijonoina += "#tarina: " + huoneKartta.get(id).annaTarinaRuudunTunniste() + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#tarina: " + ";" + "\n    ";
-        }
-        if (huoneKartta.get(id).annaTavoiteVaatimus()) {
-            huoneetMerkkijonoina += "#tavoite: " + huoneKartta.get(id).annaVaaditunTavoitteenTunniste() + ";" + "\n    ";
-        }
-        else {
-            huoneetMerkkijonoina += "#tavoite: " + ";" + "\n    ";
-        }
-
-        try {
-            huoneetMerkkijonoina += "#kenttä: " + "{\n";
-            for (KenttäKohde[] kk : huoneKartta.get(id).annaHuoneenKenttäSisältö()) {
-                for (KenttäKohde k : kk) {
-                    if (k != null) {
-                        huoneetMerkkijonoina += "        " + k.annaNimi() + "_" + k.annaSijX() + "_" + k.annaSijY();
-                        //if (k.onkoLisäOminaisuuksia()) {
-                        if (k.annaLisäOminaisuudet().size() > 0) {
-                            huoneetMerkkijonoina += "+ominaisuudet:[";
-                            for (String s : k.annaLisäOminaisuudet()) {
-                                huoneetMerkkijonoina += s + ",";
-                            }
-                            huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-1);
-                            huoneetMerkkijonoina += "]";
-                        }
-                        huoneetMerkkijonoina += ",\n";
-                    }
-                }
-            }
-            if (huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-2 ) != '{' && huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-1 ) != '{') {
-                huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-2);
-                huoneetMerkkijonoina +=";\n";
-            }
-            huoneetMerkkijonoina += "    }\n    ";
-        }
-        catch (NullPointerException e) {
-            DialogiIkkunat.viestiIkkuna("Virhe tallentaessa objekteja", "Ei voitu tallentaa objekteja.\n\nNull pointer Exception\n\nTämä voi tapahtua, jos olet ladannut vanhentuneen kst-tiedoston editoriin.", "ok", "error", false);
-            huoneetMerkkijonoina += "\n    }\n";
-        }
-
-        try {
-            huoneetMerkkijonoina += "#maasto: " + "{\n";
-            for (Maasto[] mm : huoneKartta.get(id).annaHuoneenMaastoSisältö()) {
-                for (Maasto m : mm) {
-                    if (m != null) {
-                        huoneetMerkkijonoina += "        " + m.annaNimi() + "_" + m.annaSijX() + "_" + m.annaSijY();
-                        //if (m.onkoLisäOminaisuuksia()) {
-                        if (m.annaLisäOminaisuudet().size() > 0) {
-                            huoneetMerkkijonoina += "+ominaisuudet:[";
-                            for (String s : m.annaLisäOminaisuudet()) {
-                                huoneetMerkkijonoina += s + ",";
-                            }
-                            huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-1);
-                            huoneetMerkkijonoina += "]";
-                        }
-                        huoneetMerkkijonoina += ",\n";
-                    }
-                }
-            }
-            if (huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-2 ) != '{' && huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-1 ) != '{') {
-                huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-2);
-                huoneetMerkkijonoina +=";\n";
-            }
-            huoneetMerkkijonoina += "    }\n    ";
-        }
-        catch (NullPointerException e) {
-            DialogiIkkunat.viestiIkkuna("Virhe tallentaessa maastoa", "Ei voitu tallentaa maastoa.\n\nNull pointer Exception\n\nTämä voi tapahtua, jos olet ladannut vanhentuneen kst-tiedoston editoriin.", "ok", "error", false);
-            huoneetMerkkijonoina += "\n    }\n";
-        }
-
-        try {
-            huoneetMerkkijonoina += "#npc: " + "{\n";
-            for (Entity[] nn : huoneKartta.get(id).annaHuoneenNPCSisältö()) {
-                for (Entity n : nn) {
-                    if (n != null) {
-                        if (n.onkoMääritettySijainti()) {
-                            huoneetMerkkijonoina += "        " + n.annaNimi() + "_" + n.annaSijX() + "_" + n.annaSijY();
-                        }
-                        else {
-                            huoneetMerkkijonoina += "        " + n.annaNimi();
-                        }
-                        //if (n.onkoLisäOminaisuuksia()) {
-                        if (n.annaLisäOminaisuudet().size() > 0) {
-                            huoneetMerkkijonoina += "+ominaisuudet:[";
-                            for (String s : n.annaLisäOminaisuudet()) {
-                                huoneetMerkkijonoina += s + ",";
-                            }
-                            huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-1);
-                            huoneetMerkkijonoina += "]";
-                        }
-                        huoneetMerkkijonoina += ",\n";
-                    }
-                }
-            }
-            if (huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-2 ) != '{' && huoneetMerkkijonoina.charAt(huoneetMerkkijonoina.length()-1 ) != '{') {
-                huoneetMerkkijonoina = huoneetMerkkijonoina.substring(0, huoneetMerkkijonoina.length()-2);
-                huoneetMerkkijonoina +=";\n";
-            }
-
-            huoneetMerkkijonoina += "    }\n";
-        }
-        catch (NullPointerException e) {
-            DialogiIkkunat.viestiIkkuna("Virhe tallentaessa entityjä", "Ei voitu tallentaa entityjä.\n\nNull pointer Exception\n\nTämä voi tapahtua, jos olet ladannut vanhentuneen kst-tiedoston editoriin.", "ok", "error", false);
-            huoneetMerkkijonoina += "\n    }\n";
-        }
-
-        kokoTiedostoMerkkijonona += huoneetMerkkijonoina;
-        kokoTiedostoMerkkijonona += "/Huone" + "\n";
 
         kokoTiedostoMerkkijonona += "\n</KEIMO>";
         return kokoTiedostoMerkkijonona;

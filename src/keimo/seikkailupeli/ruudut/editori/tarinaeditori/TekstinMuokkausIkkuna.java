@@ -43,7 +43,7 @@ public class TekstinMuokkausIkkuna {
         if (okNappi.hiiriSisällä(hiiriX, hiiriY)) {
             suljeTekstinMuokkausIkkuna();
             try {
-                TarinaPätkänValinta.muokattavaTarinaPätkä.annaTekstit()[TarinaPätkänValinta.muokattavaIndeksi] = muokattavaTeksti;
+                TarinanSivunMuokkaus.muokattavaTarinaPätkä.annaTekstit()[TarinanSivunMuokkaus.muokattavaIndeksi] = muokattavaTeksti;
             }
             catch (Exception e) {
                 e.printStackTrace();
@@ -59,7 +59,9 @@ public class TekstinMuokkausIkkuna {
     }
 
     protected static void poistaMerkki() {
-        muokattavaTeksti = muokattavaTeksti.substring(0, muokattavaTeksti.length()-1);
+        if (muokattavaTeksti.length() > 0) {
+            muokattavaTeksti = muokattavaTeksti.substring(0, muokattavaTeksti.length()-1);
+        }
     }
 
     private static void alustaGrafiikat() {
@@ -73,7 +75,7 @@ public class TekstinMuokkausIkkuna {
         try {
             alustaGrafiikat();
             pohja.renderöi(shader, window);
-            if (TarinaPätkänValinta.muokattavaTarinaPätkä != null) {
+            if (TarinanSivunMuokkaus.muokattavaTarinaPätkä != null) {
                 if (tekstiOsoittimenAjastin / 16 % 2 == 0) {
                     muokkausTeksti.päivitäTeksti(muokattavaTeksti + "_", 2);
                 }

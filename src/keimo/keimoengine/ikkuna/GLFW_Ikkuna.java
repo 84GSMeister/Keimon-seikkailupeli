@@ -6,6 +6,7 @@ import java.util.HashMap;
 import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.glfw.GLFW.*;
 import org.lwjgl.glfw.GLFWWindowSizeCallback;
+
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFWCursorPosCallback;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -24,11 +25,14 @@ public class GLFW_Ikkuna extends Ikkuna {
     private HashMap<Short, Long> näytöt = new HashMap<>();
     private short valittuNäyttö = 0;
     private boolean käytäAinaPäänäyttöä = false;
+    private boolean focused = true;
 
     public static void setCallbacks() {
         glfwSetErrorCallback(new GLFWErrorCallback() {
             @Override
             public void invoke(int error, long description) {
+                String viesti = GLFWErrorCallback.getDescription(description);
+                DialogiIkkunat.viestiIkkuna("Virhe ikkunan luonnissa.", "Virhe ikkunan luonnissa.\n\n Virhekoodi:\n" + viesti, "ok", "error", false);
                 throw new IllegalStateException(GLFWErrorCallback.getDescription(description));
             }
         });
@@ -56,25 +60,32 @@ public class GLFW_Ikkuna extends Ikkuna {
         glfwSetCursorPosCallback(window, new GLFWCursorPosCallback() {
             @Override
             public void invoke(long window, double xpos, double ypos) {
-                //annaNäppäimistöSyöte().setCursorPos(xpos, ypos);
-                annaSyöte().setCursorPos(xpos, ypos);
+                if (annaSyöte() != null) {
+                    annaSyöte().setCursorPos(xpos, ypos);
+                }
             }
         });
 
         glfwSetScrollCallback(window, new GLFWScrollCallback() {
             @Override
             public void invoke(long window, double xoffset, double yoffset) {
-                //annaNäppäimistöSyöte().setScroll(xoffset, yoffset);
-                annaSyöte().setScroll(xoffset, yoffset);
+                if (annaSyöte() != null) {
+                    annaSyöte().setScroll(xoffset, yoffset);
+                }
             }
         });
 
         glfwSetJoystickCallback(new GLFWJoystickCallback() {
             @Override
             public void invoke(int jid, int event) {
-                //annaOhjainSyöte().asetaOhjaimenTila(jid, event);
-                annaSyöte().asetaOhjaimenTila(jid, event);
+                if (annaSyöte() != null) {
+                    annaSyöte().asetaOhjaimenTila(jid, event);
+                }
             }
+        });
+
+        glfwSetWindowFocusCallback(window, (windowHnd, focused) -> {
+            this.focused = focused;
         });
     }
 
@@ -162,36 +173,38 @@ public class GLFW_Ikkuna extends Ikkuna {
 
     @Override
     public void setFullscreen(boolean fullscreen, boolean changeResolution) {
-        this.fullscreen = fullscreen;
-        GLFWVidMode vid = glfwGetVideoMode(glfwGetPrimaryMonitor());
-        long primaryMonitor = glfwGetPrimaryMonitor();
-        long selectedMonitor = näytöt.get(valittuNäyttö);
-        if (fullscreen) {
-            if (käytäAinaPäänäyttöä) {
-                if (changeResolution) {
-                    glfwSetWindowMonitor(window, primaryMonitor, 0, 0, this.width, this.height, vid.refreshRate());
-                }
-                else glfwSetWindowMonitor(window, primaryMonitor, 0, 0, vid.width(), vid.height(), vid.refreshRate());
-            }
-            else {
-                if (changeResolution) {
-                    glfwSetWindowMonitor(window, selectedMonitor, 0, 0, this.width, this.height, vid.refreshRate());
-                }
-                else glfwSetWindowMonitor(window, selectedMonitor, 0, 0, vid.width(), vid.height(), vid.refreshRate());
-            }
-        }
-        else {
-            if (changeResolution) {
-                glfwSetWindowMonitor(window, 0, this.windowedWidth/2, this.windowedHeight/2, 800, 600, vid.refreshRate());
-            }
-            else {
-                if (this.windowedWidth != 0 && this.windowedHeight != 0) {
-                    if (vid.width() != 0 && vid.height() != 0) glfwSetWindowMonitor(window, 0, (vid.width()-this.windowedWidth)/2, (vid.height()-this.windowedHeight)/2, this.windowedWidth, this.windowedHeight, vid.refreshRate());
-                    else glfwSetWindowMonitor(window, 0, this.windowedWidth/2, this.windowedHeight/2, 800, 600, vid.refreshRate());
+        if (focused) {
+            this.fullscreen = fullscreen;
+            GLFWVidMode vid = glfwGetVideoMode(glfwGetPrimaryMonitor());
+            long primaryMonitor = glfwGetPrimaryMonitor();
+            long selectedMonitor = näytöt.get(valittuNäyttö);
+            if (fullscreen) {
+                if (käytäAinaPäänäyttöä) {
+                    if (changeResolution) {
+                        glfwSetWindowMonitor(window, primaryMonitor, 0, 0, this.width, this.height, vid.refreshRate());
+                    }
+                    else glfwSetWindowMonitor(window, primaryMonitor, 0, 0, vid.width(), vid.height(), vid.refreshRate());
                 }
                 else {
-                    if (vid.width() != 0 && vid.height() != 0) glfwSetWindowMonitor(window, 0, (vid.width()-this.windowedWidth)/2, (vid.height()-this.windowedHeight)/2, 800, 600, vid.refreshRate());
-                    else glfwSetWindowMonitor(window, 0, 0, 0, 800, 600, vid.refreshRate());
+                    if (changeResolution) {
+                        glfwSetWindowMonitor(window, selectedMonitor, 0, 0, this.width, this.height, vid.refreshRate());
+                    }
+                    else glfwSetWindowMonitor(window, selectedMonitor, 0, 0, vid.width(), vid.height(), vid.refreshRate());
+                }
+            }
+            else {
+                if (changeResolution) {
+                    glfwSetWindowMonitor(window, 0, this.windowedWidth/2, this.windowedHeight/2, 800, 600, vid.refreshRate());
+                }
+                else {
+                    if (this.windowedWidth != 0 && this.windowedHeight != 0) {
+                        if (vid.width() != 0 && vid.height() != 0) glfwSetWindowMonitor(window, 0, (vid.width()-this.windowedWidth)/2, (vid.height()-this.windowedHeight)/2, this.windowedWidth, this.windowedHeight, vid.refreshRate());
+                        else glfwSetWindowMonitor(window, 0, this.windowedWidth/2, this.windowedHeight/2, 800, 600, vid.refreshRate());
+                    }
+                    else {
+                        if (vid.width() != 0 && vid.height() != 0) glfwSetWindowMonitor(window, 0, (vid.width()-this.windowedWidth)/2, (vid.height()-this.windowedHeight)/2, 800, 600, vid.refreshRate());
+                        else glfwSetWindowMonitor(window, 0, 0, 0, 800, 600, vid.refreshRate());
+                    }
                 }
             }
         }
@@ -207,10 +220,6 @@ public class GLFW_Ikkuna extends Ikkuna {
     @Override
     public void update() {
         if (syöte != null) syöte.update();
-        glfwPollEvents();
-    }
-
-    public void pollEvents() {
         glfwPollEvents();
     }
 }

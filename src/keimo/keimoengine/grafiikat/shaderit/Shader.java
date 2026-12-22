@@ -19,29 +19,50 @@ public class Shader {
     protected float aika = 0;
     protected float loopNopeus = 0;
 
+    /**
+     * Luo vakio-shader-ohjelma ilman tiedoston lataamista.
+     */
+    public Shader() {
+        this(null);
+    }
+
+    /**
+     * Luo shader-ohjelma tiedostosta ladattavan GLSL-koodin perusteella.
+     * Shader-ohjelmien koodit löytyy hakemistosta tiedostot/shaders
+     * @param fileName tiedoston nimi ilman päätettä
+     */
+
     public Shader(String fileName) {
         vs = glCreateShader(GL_VERTEX_SHADER);
-        String vertexShaderCode = lueTiedosto(fileName + ".vs");
-        if (vertexShaderCode == null || vertexShaderCode.equals("")) {
-            vertexShaderCode = vakioVertexShaderKoodi;
-        };
+        String vertexShaderCode;
+        if (fileName != null) {
+            vertexShaderCode = lueTiedosto(fileName + ".vs");
+            if (vertexShaderCode == null || vertexShaderCode.equals("")) {
+                vertexShaderCode = vakioVertexShaderKoodi;
+            };
+        }
+        else vertexShaderCode = vakioVertexShaderKoodi;
         glShaderSource(vs, vertexShaderCode);
         glCompileShader(vs);
         if (glGetShaderi(vs, GL_COMPILE_STATUS) != GL_TRUE) {
             System.err.println(glGetShaderInfoLog(vs));
-            System.exit(1);
+            DialogiIkkunat.viestiIkkuna("Shaderin lataus epäonnistui", "Vertex Shader -ohjelman luonti epäonnistui.\nTiedostossa \"" + fileName + ".vs\" vaikuttaisi olevan ongelma.\n\nLisätietoa:\n" + glGetShaderInfoLog(vs) + "\n\nJotkin visuaalit eivät välttämättä toimi.", "ok", "error", false);
         }
 
         fs = glCreateShader(GL_FRAGMENT_SHADER);
-        String fragmentShaderCode = lueTiedosto(fileName + ".fs");
-        if (fragmentShaderCode == null || fragmentShaderCode.equals("")) {
-            fragmentShaderCode = vakioFragmentShaderKoodi;
-        };
+        String fragmentShaderCode;
+        if (fileName != null) {
+            fragmentShaderCode = lueTiedosto(fileName + ".fs");
+            if (fragmentShaderCode == null || fragmentShaderCode.equals("")) {
+                fragmentShaderCode = vakioFragmentShaderKoodi;
+            };
+        }
+        else fragmentShaderCode = vakioFragmentShaderKoodi;
         glShaderSource(fs, fragmentShaderCode);
         glCompileShader(fs);
         if (glGetShaderi(fs, GL_COMPILE_STATUS) != GL_TRUE) {
             System.err.println(glGetShaderInfoLog(fs));
-            System.exit(1);
+            DialogiIkkunat.viestiIkkuna("Shaderin lataus epäonnistui", "Fragment Shader -ohjelman luonti epäonnistui.\nTiedostossa \"" + fileName + ".fs\" vaikuttaisi olevan ongelma.\n\nLisätietoa:\n" + glGetShaderInfoLog(fs) + "\n\nJotkin visuaalit eivät välttämättä toimi.", "ok", "error", false);
         }
 
         program = glCreateProgram();
@@ -54,13 +75,14 @@ public class Shader {
         glLinkProgram(program);
         if (glGetProgrami(program, GL_LINK_STATUS) != GL_TRUE) {
             System.err.println(glGetProgramInfoLog(program));
-            System.exit(1);
+            DialogiIkkunat.viestiIkkuna("Shaderin lataus epäonnistui", "Shader-ohjelman \"" + fileName + "\" linkitys epäonnistui.\n\nLisätietoa:\n" + glGetProgramInfoLog(program) + "\n\nJotkin visuaalit eivät välttämättä toimi.", "ok", "error", false);
         }
         glValidateProgram(program);
         if (glGetProgrami(program, GL_VALIDATE_STATUS) != GL_TRUE) {
             System.err.println(glGetProgramInfoLog(program));
-            System.exit(1);
         }
+
+        this.loopNopeus = 0.02f;
     }
 
 	protected void destroy() throws Throwable {
@@ -71,19 +93,19 @@ public class Shader {
 		glDeleteProgram(program);
 	}
 
-    public void asetaSampler(int value) {
-        int location = glGetUniformLocation(program, "sampler");
-        if (location != -1) {
-            glUniform1i(location, value);
-        }
-    }
-
     public void setUniform(String uniformName, Vector4f value) {
 		int location = glGetUniformLocation(program, uniformName);
 		if (location != -1) {
             glUniform4f(location, value.x, value.y, value.z, value.w);
         }
 	}
+
+    public void asetaSampler(int value) {
+        int location = glGetUniformLocation(program, "sampler");
+        if (location != -1) {
+            glUniform1i(location, value);
+        }
+    }
 
     public void asetaSijainti(Matrix4f value) {
         int location = glGetUniformLocation(program, "projection");
@@ -92,6 +114,11 @@ public class Shader {
         if (location != -1) {
             glUniformMatrix4fv(location, false, buffer);
         }
+    }
+
+    public void asetaFade(float fade) {
+        int location = glGetUniformLocation(program, "fade");
+        glUniform1f(location, fade);
     }
 
     public void nollaaShaderEfektit() {

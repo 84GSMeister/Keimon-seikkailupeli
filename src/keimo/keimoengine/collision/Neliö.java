@@ -1,5 +1,12 @@
 package keimo.keimoengine.collision;
 
+import keimo.keimoengine.assets.EngineAssets;
+import keimo.keimoengine.grafiikat.Renderöitävä;
+import keimo.keimoengine.grafiikat.shaderit.Shader;
+import keimo.seikkailupeli.liikesimulaatiot.ReitinhakuSimulaatio.PathFindingExample.Point;
+
+import org.joml.Matrix4f;
+
 public class Neliö {
 
     public int x = 0;
@@ -203,5 +210,14 @@ public class Neliö {
     public void move(int x, int y) {
         this.x = x;
         this.y = y;
+    }
+
+    public void render(Shader shader, Matrix4f cameraMatrix, Renderöitävä tekstuuri) {
+        shader.bind();
+        shader.nollaaShaderEfektit();
+        tekstuuri.bind(0);
+        Matrix4f resultMatrix = new Matrix4f(cameraMatrix).translate(x/32f, -y/32f, 0);
+        shader.asetaSijainti(resultMatrix);
+        EngineAssets.getModel().render();
     }
 }

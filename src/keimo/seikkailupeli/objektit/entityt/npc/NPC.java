@@ -18,6 +18,18 @@ public abstract class NPC extends Entity {
     public int maxHp;
     public boolean onLadattuPelissä = false;
 
+    NPC(int sijX, int sijY) {
+        super(sijX, sijY);
+        super.leveys = 64;
+        super.korkeus = 64;
+        this.id = TarkistettavatArvot.npcId;
+        TarkistettavatArvot.npcId++;
+        this.onLadattuPelissä = false;
+        this.hitbox = new Neliö(0, 0, 64, 64);
+        this.hitbox.setLocation(sijX * 64, sijY * 64);
+        this.maxHp = this.hp;
+    }
+
     public Piste annaSijaintiKentällä() {
         Piste sijainti = new Piste(sijX * 64, sijY * 64);
         return sijainti;
@@ -175,6 +187,13 @@ public abstract class NPC extends Entity {
         this.hitbox.setLocation(kohdeX * 64, kohdeY * 64);
     }
 
+    public void valitseTekstuuri() {
+        if (super.tekstuuriObjekti != null) {
+            if (!super.tekstuuriObjekti.annaRenderöitävä().equals(super.tekstuuri)) {
+                super.tekstuuriObjekti.asetaRenderöitävä(super.tekstuuri);
+            }
+        }
+    }
 
     public int annaHp() {
         return hp;
@@ -194,17 +213,5 @@ public abstract class NPC extends Entity {
 
     public String annaNimiSijamuodossa(String sijamuoto) {
         return "Tältä kohteelta puuttuu sijamuotojen määritys.";
-    }
-
-    NPC(int sijX, int sijY) {
-        super(sijX, sijY);
-        super.leveys = 64;
-        super.korkeus = 64;
-        this.id = TarkistettavatArvot.npcId;
-        TarkistettavatArvot.npcId++;
-        this.onLadattuPelissä = false;
-        this.hitbox = new Neliö(0, 0, 64, 64);
-        this.hitbox.setLocation(sijX * 64, sijY * 64);
-        this.maxHp = this.hp;
     }
 }

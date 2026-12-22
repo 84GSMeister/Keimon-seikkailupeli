@@ -52,7 +52,7 @@ public class TietoIkkuna {
         if (EditoriRuutu.tarkistettavaEsine != null) {
             if (EditoriRuutu.tarkistettavaEsine instanceof KenttäKohde) {
                 KenttäKohde k = (KenttäKohde)EditoriRuutu.tarkistettavaEsine;
-                otsikkoTeksti.päivitäTeksti("Tiedot: " + k.annaNimi());
+                otsikkoTeksti.päivitäTeksti(k.annaNimiSijamuodossa("genetiivi") + " tiedot");
                 alaotsikkoTeksti.päivitäTeksti("" + k);
                 tiedotTeksti.päivitäTeksti(k.annaTiedot());
             }

@@ -23,6 +23,8 @@ public class MinipeliIkkuna3D {
         shader.nollaaShaderEfektit();
         shader.bind();
         if (siirtymä < 1) siirtymä += 0.05;
+
+        glDisable(GL_DEPTH_TEST);
         Matrix4f matKehys = new Matrix4f();
         matKehys.translate(0, -1f/6f, 0);
         matKehys.scale(siirtymä * (2f/3f), siirtymä * (5f/6f), 0);

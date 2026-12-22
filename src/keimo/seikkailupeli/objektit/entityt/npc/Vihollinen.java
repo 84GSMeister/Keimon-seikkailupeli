@@ -2,6 +2,7 @@ package keimo.seikkailupeli.objektit.entityt.npc;
 
 import keimo.TarkistettavatArvot;
 import keimo.seikkailupeli.liikesimulaatiot.ReitinhakuSimulaatio.PathFindingExample.Point;
+import keimo.seikkailupeli.objektit.Pelaaja;
 import keimo.seikkailupeli.objektit.kenttäkohteet.esine.Ase;
 import keimo.seikkailupeli.äänet.Äänet;
 
@@ -33,6 +34,7 @@ public abstract class Vihollinen extends NPC {
         VARTIJA_LIIKE,
         SEURAA_PELAAJAA,
         SEURAA_REITTIÄ,
+        ASEVIHU_LIIKE,
         BOSS_LIIKE,
         YMPYRÄLIIKE_MYÖTÄPÄIVÄÄN,
         YMPYRÄLIIKE_VASTAPÄIVÄÄN,
@@ -65,6 +67,15 @@ public abstract class Vihollinen extends NPC {
 
     protected void kukista(String kukistusTapa) {
         this.kukistettu = true;
+        if (Pelaaja.hitbox.getCenterX() < this.hitbox.getCenterX()) {
+            this.suuntaVasenOikea = SuuntaVasenOikea.VASEN;
+        }
+        else if (Pelaaja.hitbox.getCenterX() > this.hitbox.getCenterX()) {
+            this.suuntaVasenOikea = SuuntaVasenOikea.OIKEA;
+        }
+        if (super.tekstuuriObjekti != null) {
+            super.tekstuuriObjekti.asetaRenderöitävä(super.tekstuuri);
+        }
         TarkistettavatArvot.lisääTappoLaskuriin(kukistusTapa);
     }
 
@@ -92,16 +103,11 @@ public abstract class Vihollinen extends NPC {
 
     public void päivitäLisäOminaisuudet() {
         if (this.lisäOminaisuudet != null) {
-            //this.lisäOminaisuuksia = true;
             this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("liiketapa="));
             this.lisäOminaisuudet.add("liiketapa=" + liikeTapa);
             this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("suunta="));
             this.lisäOminaisuudet.add("suunta=" + suunta);
         }
-    }
-
-    public void valitseKuvake() {
-        
     }
 
     static int npcId = 0;

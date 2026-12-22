@@ -1,5 +1,6 @@
 package keimo.seikkailupeli.gui.toimintoIkkunat;
 
+import keimo.keimoengine.KeimoEngine;
 import keimo.keimoengine.fontit.Väri;
 import keimo.keimoengine.grafiikat.*;
 import keimo.keimoengine.grafiikat.guikomponentit.StaattinenRenderöinti;
@@ -82,7 +83,7 @@ public class DialogiValintaIkkuna {
         valintaDialoginTunniste = valinta;
         valintaInt = 0;
         if (Peli.peliTiedosto.annaDialogiKartta() != null) {
-            vdp = Peli.peliTiedosto.annaDialogiKartta().get(valinta);
+            vdp = Peli.peliTiedosto.etsiDialogi(valinta);
             luoValinnat();
             Peli.syötteenTila = SyötteenTila.TOIMINTO;
             Peli.toimintoIkkuna = ToimintoIkkunanTyyppi.VALINTADIALOGI;
@@ -147,7 +148,7 @@ public class DialogiValintaIkkuna {
                     Renderöinti.siirrySeuraavaanRuutuun("editoriruutu");
                 break;
                 case 4: // Uusi peli
-                    Peli.vaatiiUudelleenkäynnistyksen = true;
+                    KeimoEngine.vaatiiUudelleenkäynnistyksen = true;
                 break;
                 case 5: // Lopeta
                     System.exit(0);

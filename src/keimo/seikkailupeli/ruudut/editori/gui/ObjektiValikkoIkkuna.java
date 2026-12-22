@@ -11,6 +11,7 @@ import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.objektit.entityt.Entity;
 import keimo.seikkailupeli.objektit.kenttäkohteet.KenttäKohde;
+import keimo.seikkailupeli.objektit.kenttäkohteet.VisuaalinenObjekti;
 import keimo.seikkailupeli.objektit.maastot.Maasto;
 import keimo.seikkailupeli.ruudut.editori.EditoriRuutu;
 import keimo.seikkailupeli.ruudut.editori.gui.yläpalkki.Yläpalkki;
@@ -60,6 +61,11 @@ public class ObjektiValikkoIkkuna {
     private static HashMap<String, MaastoKuva> maastoKuvat = new HashMap<>();
     private static List<MaastoKuva> kuvaLista = new ArrayList<>();
 
+    public static enum Tilat {
+        VAKIO,
+        KORISTEKUVAVALIKKO;
+    }
+    public static Tilat tila = Tilat.VAKIO;
     private static enum Välilehdet {
         OBJEKTIT,
         MAASTO,
@@ -111,143 +117,170 @@ public class ObjektiValikkoIkkuna {
     }
     
     public static void tarkistaListaHover(int hiiriX, int hiiriY) {
-        välilehtiObjektitNappi.hiiriSisällä(hiiriX, hiiriY);
-        välilehtiMaastoNappi.hiiriSisällä(hiiriX, hiiriY);
-        välilehtiEntitytNappi.hiiriSisällä(hiiriX, hiiriY);
-        switch (välilehti) {
-            case OBJEKTIT -> {
-                for (Nappi nappi : esineValikko.values()) {
-                    nappi.hiiriSisällä(hiiriX, hiiriY);
+        switch (tila) {
+            case VAKIO -> {
+                välilehtiObjektitNappi.hiiriSisällä(hiiriX, hiiriY);
+                välilehtiMaastoNappi.hiiriSisällä(hiiriX, hiiriY);
+                välilehtiEntitytNappi.hiiriSisällä(hiiriX, hiiriY);
+                switch (välilehti) {
+                    case OBJEKTIT -> {
+                        for (Nappi nappi : esineValikko.values()) {
+                            nappi.hiiriSisällä(hiiriX, hiiriY);
+                        }
+                    }
+                    case MAASTO -> {
+                        for (Nappi nappi : maastoValikko.values()) {
+                            nappi.hiiriSisällä(hiiriX, hiiriY);
+                        }
+                    }
+                    case ENTITYT -> {
+                        for (Nappi nappi : entityValikko.values()) {
+                            nappi.hiiriSisällä(hiiriX, hiiriY);
+                        }
+                    }
                 }
             }
-            case MAASTO -> {
-                for (Nappi nappi : maastoValikko.values()) {
-                    nappi.hiiriSisällä(hiiriX, hiiriY);
-                }
-            }
-            case ENTITYT -> {
-                for (Nappi nappi : entityValikko.values()) {
-                    nappi.hiiriSisällä(hiiriX, hiiriY);
-                }
+            case KORISTEKUVAVALIKKO -> {
+                KoristeEsineenKuvaValikkoIkkuna.tarkistaListaHover(hiiriX, hiiriY);
             }
         }
     }
 
     public static void tarkistaKlikkaus(int hiiriX, int hiiriY) {
-        if (välilehtiObjektitNappi.hiiriSisällä(hiiriX, hiiriY)) {
-            välilehti = Välilehdet.OBJEKTIT;
-        }
-        else if (välilehtiMaastoNappi.hiiriSisällä(hiiriX, hiiriY)) {
-            välilehti = Välilehdet.MAASTO;
-        }
-        else if (välilehtiEntitytNappi.hiiriSisällä(hiiriX, hiiriY)) {
-            välilehti = Välilehdet.ENTITYT;
-        }
-        switch (välilehti) {
-            case OBJEKTIT -> {
-                String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
-                if (valittuObjekti != null && valittuObjekti != "") {
-                    EditoriRuutu.valitunEsineenNimi = valittuObjekti;
-                    PeliObjekti valittuPeliObjekti = KenttäKohde.luoObjektiTiedoilla(EditoriRuutu.valitunEsineenNimi, 0, 0, null);
-                    EditoriRuutu.valittuEsine = valittuPeliObjekti;
-                    EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
-                    EditoriRuutu.kopioitu = false;
-                    Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
-                    EditoriRuutu.avaaObjektiValikko(false);
+        switch (tila) {
+            case VAKIO -> {
+                if (välilehtiObjektitNappi.hiiriSisällä(hiiriX, hiiriY)) {
+                    välilehti = Välilehdet.OBJEKTIT;
                 }
-            }
-            case MAASTO -> {
-                String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
-                MaastoKuva valittuKuva = maastoKuvat.get(valittuObjekti);
-                if (valittuObjekti != null && valittuObjekti != "") {
-                    EditoriRuutu.valitunMaastonKuva = valittuObjekti;
-                    String[] ominaisuudet = {"kuva=" + valittuObjekti, "leveys=" + valittuKuva.annaLeveys(), "korkeus=" + valittuKuva.annaKorkeus()};
-                    List<String> ominaisuusLista1 = List.of(ominaisuudet);
-                    ArrayList<String> ominaisuusLista = new ArrayList<>(ominaisuusLista1);
-                    PeliObjekti valittuPeliObjekti;
-                    if (valittuKuva.annaLeveys() == 1 && valittuKuva.annaKorkeus() == 1) {
-                        EditoriRuutu.valitunEsineenNimi = "Tile";
+                else if (välilehtiMaastoNappi.hiiriSisällä(hiiriX, hiiriY)) {
+                    välilehti = Välilehdet.MAASTO;
+                }
+                else if (välilehtiEntitytNappi.hiiriSisällä(hiiriX, hiiriY)) {
+                    välilehti = Välilehdet.ENTITYT;
+                }
+                switch (välilehti) {
+                    case OBJEKTIT -> {
+                        String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
+                        if (valittuObjekti != null && valittuObjekti != "") {
+                            EditoriRuutu.valitunEsineenNimi = valittuObjekti;
+                            PeliObjekti valittuPeliObjekti = KenttäKohde.luoObjektiTiedoilla(EditoriRuutu.valitunEsineenNimi, 0, 0, null);
+                            if (valittuPeliObjekti instanceof VisuaalinenObjekti) {
+                                KoristeEsineenKuvaValikkoIkkuna.uudelleenLuoLista = true;
+                                tila = Tilat.KORISTEKUVAVALIKKO;
+                            }
+                            else {
+                                EditoriRuutu.valittuEsine = valittuPeliObjekti;
+                                EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
+                                EditoriRuutu.kopioitu = false;
+                                Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
+                                EditoriRuutu.avaaObjektiValikko(false);
+                            }
+                        }
                     }
-                    else {
-                        EditoriRuutu.valitunEsineenNimi = "Laatta";
+                    case MAASTO -> {
+                        String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
+                        MaastoKuva valittuKuva = maastoKuvat.get(valittuObjekti);
+                        if (valittuObjekti != null && valittuObjekti != "") {
+                            EditoriRuutu.valitunMaastonKuva = valittuObjekti;
+                            String[] ominaisuudet = {"kuva=" + valittuObjekti, "leveys=" + valittuKuva.annaLeveys(), "korkeus=" + valittuKuva.annaKorkeus()};
+                            List<String> ominaisuusLista1 = List.of(ominaisuudet);
+                            ArrayList<String> ominaisuusLista = new ArrayList<>(ominaisuusLista1);
+                            PeliObjekti valittuPeliObjekti;
+                            if (valittuKuva.annaLeveys() == 1 && valittuKuva.annaKorkeus() == 1) {
+                                EditoriRuutu.valitunEsineenNimi = "Tile";
+                            }
+                            else {
+                                EditoriRuutu.valitunEsineenNimi = "Laatta";
+                            }
+                            valittuPeliObjekti = Maasto.luoMaastoTiedoilla(EditoriRuutu.valitunEsineenNimi, 0, 0, ominaisuusLista);
+                            EditoriRuutu.valittuEsine = valittuPeliObjekti;
+                            EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
+                            EditoriRuutu.kopioitu = false;
+                            Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
+                            EditoriRuutu.avaaObjektiValikko(false);
+                        }
                     }
-                    valittuPeliObjekti = Maasto.luoMaastoTiedoilla(EditoriRuutu.valitunEsineenNimi, 0, 0, ominaisuusLista);
-                    EditoriRuutu.valittuEsine = valittuPeliObjekti;
-                    EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
-                    EditoriRuutu.kopioitu = false;
-                    Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
-                    EditoriRuutu.avaaObjektiValikko(false);
+                    case ENTITYT -> {
+                        String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
+                        if (valittuObjekti != null && valittuObjekti != "") {
+                            EditoriRuutu.valitunEsineenNimi = valittuObjekti;
+                            PeliObjekti valittuPeliObjekti = Entity.luoEntityTiedoilla(valittuObjekti, hiiriX, hiiriY, null);
+                            EditoriRuutu.valittuEsine = valittuPeliObjekti;
+                            EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
+                            EditoriRuutu.kopioitu = false;
+                            Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
+                            EditoriRuutu.avaaObjektiValikko(false);
+                        }
+                    }
                 }
+                EditoriRuutu.estäVahinkoPainallukset = true;
             }
-            case ENTITYT -> {
-                String valittuObjekti = valitseObjekti(hiiriX, hiiriY);
-                if (valittuObjekti != null && valittuObjekti != "") {
-                    EditoriRuutu.valitunEsineenNimi = valittuObjekti;
-                    PeliObjekti valittuPeliObjekti = Entity.luoEntityTiedoilla(valittuObjekti, hiiriX, hiiriY, null);
-                    EditoriRuutu.valittuEsine = valittuPeliObjekti;
-                    EditoriRuutu.kopioidunEsineenOminaisuudet = valittuPeliObjekti.annaLisäOminaisuudet();
-                    EditoriRuutu.kopioitu = false;
-                    Yläpalkki.asetaValittuObjekti(valittuPeliObjekti);
-                    EditoriRuutu.avaaObjektiValikko(false);
-                }
+            case KORISTEKUVAVALIKKO -> {
+                KoristeEsineenKuvaValikkoIkkuna.tarkistaKlikkaus(hiiriX, hiiriY);
             }
         }
-        EditoriRuutu.estäVahinkoPainallukset = true;
     }
 
     public static void renderöi(Shader shader, Ikkuna window) {
-        // Pohja
-        Matrix4f objektiValikonSijainti = new Matrix4f();
-        objektiValikonSijainti.scale(scaleX, scaleYPohja, 1);
-        shader.bind();
-		shader.asetaSijainti(objektiValikonSijainti);
-        shader.setUniform("subcolor", new Vector4f(1, 1, 1, 0.25f));
-        objektiValikkoPohjaTekstuuri.bind(0);
-        Assets.getModel().render();
+        switch (tila) {
+            case VAKIO -> {
+                // Pohja
+                Matrix4f objektiValikonSijainti = new Matrix4f();
+                objektiValikonSijainti.scale(scaleX, scaleYPohja, 1);
+                shader.bind();
+                shader.asetaSijainti(objektiValikonSijainti);
+                shader.setUniform("subcolor", new Vector4f(1, 1, 1, 0.25f));
+                objektiValikkoPohjaTekstuuri.bind(0);
+                Assets.getModel().render();
 
-        // Välilehdet
-        välilehtiObjektitLabel.renderöi(shader, window);
-        välilehtiMaastoLabel.renderöi(shader, window);
-        välilehtiEntitytLabel.renderöi(shader, window);
-        välilehtiObjektitNappi.renderöi(shader, window);
-        välilehtiMaastoNappi.renderöi(shader, window);
-        välilehtiEntitytNappi.renderöi(shader, window);
+                // Välilehdet
+                välilehtiObjektitLabel.renderöi(shader, window);
+                välilehtiMaastoLabel.renderöi(shader, window);
+                välilehtiEntitytLabel.renderöi(shader, window);
+                välilehtiObjektitNappi.renderöi(shader, window);
+                välilehtiMaastoNappi.renderöi(shader, window);
+                välilehtiEntitytNappi.renderöi(shader, window);
 
-        // Valikon sisältö
-        shader.setUniform("subcolor", new Vector4f(0, 0, 0, 0f));
-        switch (välilehti) {
-            case OBJEKTIT -> {
-                for (Nappi nappi : esineValikko.values()) {
-                    nappi.renderöi(shader, window);
+                // Valikon sisältö
+                shader.setUniform("subcolor", new Vector4f(0, 0, 0, 0f));
+                switch (välilehti) {
+                    case OBJEKTIT -> {
+                        for (Nappi nappi : esineValikko.values()) {
+                            nappi.renderöi(shader, window);
+                        }
+                        välilehtiObjektitTeksti.päivitäTeksti("Objektit °", 0, 350, Väri.orange);
+                        välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
+                        välilehtiMaastoTeksti.päivitäTeksti("Maasto", 0, 350, Väri.white);
+                        välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
+                        välilehtiEntitytTeksti.päivitäTeksti("Entityt", 0, 350, Väri.white);
+                        välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
+                    }
+                    case MAASTO -> {
+                        for (Nappi nappi : maastoValikko.values()) {
+                            nappi.renderöi(shader, window);
+                        }
+                        välilehtiObjektitTeksti.päivitäTeksti("Objektit", 0, 350, Väri.white);
+                        välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
+                        välilehtiMaastoTeksti.päivitäTeksti("Maasto °", 0, 350, Väri.orange);
+                        välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
+                        välilehtiEntitytTeksti.päivitäTeksti("Entityt", 0, 350, Väri.white);
+                        välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
+                    }
+                    case ENTITYT -> {
+                        for (Nappi nappi : entityValikko.values()) {
+                            nappi.renderöi(shader, window);
+                        }
+                        välilehtiObjektitTeksti.päivitäTeksti("Objektit", 0, 350, Väri.white);
+                        välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
+                        välilehtiMaastoTeksti.päivitäTeksti("Maasto", 0, 350, Väri.white);
+                        välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
+                        välilehtiEntitytTeksti.päivitäTeksti("Entityt °", 0, 350, Väri.orange);
+                        välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
+                    }
                 }
-                välilehtiObjektitTeksti.päivitäTeksti("Objektit °", 0, 350, Väri.orange);
-                välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
-                välilehtiMaastoTeksti.päivitäTeksti("Maasto", 0, 350, Väri.white);
-                välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
-                välilehtiEntitytTeksti.päivitäTeksti("Entityt", 0, 350, Väri.white);
-                välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
             }
-            case MAASTO -> {
-                for (Nappi nappi : maastoValikko.values()) {
-                    nappi.renderöi(shader, window);
-                }
-                välilehtiObjektitTeksti.päivitäTeksti("Objektit", 0, 350, Väri.white);
-                välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
-                välilehtiMaastoTeksti.päivitäTeksti("Maasto °", 0, 350, Väri.orange);
-                välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
-                välilehtiEntitytTeksti.päivitäTeksti("Entityt", 0, 350, Väri.white);
-                välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
-            }
-            case ENTITYT -> {
-                for (Nappi nappi : entityValikko.values()) {
-                    nappi.renderöi(shader, window);
-                }
-                välilehtiObjektitTeksti.päivitäTeksti("Objektit", 0, 350, Väri.white);
-                välilehtiObjektitNappi.päivitäSisältö(välilehtiObjektitTeksti);
-                välilehtiMaastoTeksti.päivitäTeksti("Maasto", 0, 350, Väri.white);
-                välilehtiMaastoNappi.päivitäSisältö(välilehtiMaastoTeksti);
-                välilehtiEntitytTeksti.päivitäTeksti("Entityt °", 0, 350, Väri.orange);
-                välilehtiEntitytNappi.päivitäSisältö(välilehtiEntitytTeksti);
+            case KORISTEKUVAVALIKKO -> {
+                KoristeEsineenKuvaValikkoIkkuna.renderöi(shader, window);
             }
         }
     }

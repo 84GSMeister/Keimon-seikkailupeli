@@ -1,14 +1,7 @@
 package keimo.seikkailupeli.ruudut.editori.muokkausikkunat;
 
-import keimo.keimoengine.fontit.Väri;
-import keimo.keimoengine.grafiikat.Renderöitävä;
-import keimo.keimoengine.grafiikat.Teksti;
-import keimo.keimoengine.grafiikat.guikomponentit.Nappi;
-import keimo.keimoengine.grafiikat.guikomponentit.LabelKomponentti;
-import keimo.keimoengine.grafiikat.shaderit.Shader;
-import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
-import keimo.seikkailupeli.assets.Assets;
+import keimo.seikkailupeli.assets.huone.Huone;
 import keimo.seikkailupeli.objektit.Suunnallinen;
 import keimo.seikkailupeli.objektit.Suunnallinen.Suunta;
 import keimo.seikkailupeli.objektit.kenttäkohteet.warp.Warp;
@@ -30,18 +23,9 @@ import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 public class WarpMuokkausIkkuna {
-    private static Renderöitävä pohjaTekstuuri = Assets.annaTekstuuri("editori_popup_pohja");
-    private static LabelKomponentti pohja = new LabelKomponentti(0.5f, 0.5f, 0, 0, pohjaTekstuuri);
-
-    private static Teksti otsikkoTeksti = new Teksti("Muokkaa objektia", Väri.white, 300, 48);
-    private static Teksti tiedotTeksti = new Teksti("Tulossa myöhemmin", Väri.gray, 800, 200);
-    private static LabelKomponentti otsikko = new LabelKomponentti(0.4f, 0.1f, 0, 0.4f, otsikkoTeksti);
-    private static LabelKomponentti tiedot = new LabelKomponentti(0.4f, 0.4f, 0, -0.2f, tiedotTeksti);
-
-    private static Nappi okNappi = new Nappi(0.166f, 0.05f, 0, -0.4f, Assets.annaTekstuuri("editori_nappi_ok"));
-
+    
     private static Frame ikkuna;
-    private static TextField kohdehuoneTeksti;
+    private static Choice kohdehuoneValinta;
     private static TextField kohdeXTeksti;
     private static TextField kohdeYTeksti;
     private static Choice suuntaValinta;
@@ -68,8 +52,15 @@ public class WarpMuokkausIkkuna {
             lomakeVasenPaneeli.add(kohdeYLabel);
             lomakeVasenPaneeli.add(suuntaLabel);
 
-            kohdehuoneTeksti = new TextField("" + warp.annaKohdeHuone());
-            kohdehuoneTeksti.setPreferredSize(new Dimension(200, 50));
+            kohdehuoneValinta = new Choice();
+            for (int i = 0; i < EditoriRuutu.editorinHuoneKartta.size(); i++) {
+                if (EditoriRuutu.editorinHuoneKartta.get(i) != null) {
+                    Huone h = EditoriRuutu.editorinHuoneKartta.get(i);
+                    kohdehuoneValinta.add("" + h.annaId() + ": " + h.annaNimi());
+                }
+            }
+            kohdehuoneValinta.select("" + warp.annaKohdeHuone() + ": " + EditoriRuutu.editorinHuoneKartta.get(warp.annaKohdeHuone()).annaNimi());
+            kohdehuoneValinta.setPreferredSize(new Dimension(200, 50));
             kohdeXTeksti = new TextField("" + warp.annaKohdeRuutuX());
             kohdeXTeksti.setPreferredSize(new Dimension(200, 50));
             kohdeYTeksti = new TextField("" + warp.annaKohdeRuutuY());
@@ -84,7 +75,7 @@ public class WarpMuokkausIkkuna {
 
             Panel lomakeOikeaPaneeli = new Panel();
             lomakeOikeaPaneeli.setLayout(new GridLayout(4, 1));
-            lomakeOikeaPaneeli.add(kohdehuoneTeksti);
+            lomakeOikeaPaneeli.add(kohdehuoneValinta);
             lomakeOikeaPaneeli.add(kohdeXTeksti);
             lomakeOikeaPaneeli.add(kohdeYTeksti);
             lomakeOikeaPaneeli.add(suuntaValinta);
@@ -127,48 +118,41 @@ public class WarpMuokkausIkkuna {
 
     private static void tallennaMuutokset(Warp warp) {
         try {
-            int luontiKohdeHuone = Integer.parseInt(kohdehuoneTeksti.getText());
+            String huoneIdString = kohdehuoneValinta.getSelectedItem().substring(0, kohdehuoneValinta.getSelectedItem().indexOf(":"));
+            int luontiKohdeHuone = Integer.parseInt(huoneIdString);
             int luontiKohdeX = Integer.parseInt(kohdeXTeksti.getText());
             int luontiKohdeY = Integer.parseInt(kohdeYTeksti.getText());
             Suunta suunta = Suunnallinen.haeSuunta(suuntaValinta.getSelectedItem());
-            warp.asetaKohdeHuone(luontiKohdeHuone);
-            warp.asetaKohdeRuudut(luontiKohdeX, luontiKohdeY);
-            warp.asetaSuunta(suunta);
-            ArrayList<String> lisäOminaisuudet = new ArrayList<>();
-            lisäOminaisuudet.add("kohdehuone=" + luontiKohdeHuone);
-            lisäOminaisuudet.add("kohderuutuX=" + luontiKohdeX);
-            lisäOminaisuudet.add("kohderuutuY=" + luontiKohdeY);
-            lisäOminaisuudet.add("suunta=" + suunta);
-            warp.päivitäLisäOminaisuudet();
-            if (ikkuna != null) ikkuna.dispose();
+            Huone kohdeHuone = EditoriRuutu.editorinHuoneKartta.get(luontiKohdeHuone);
+            if (luontiKohdeX >= kohdeHuone.annaKoko()) {
+                DialogiIkkunat.viestiIkkuna("Virhe warpin asetusten tallentamisessa", "Kohteen X-ruutu on kohdehuoneen kentän ulkopuolella!", "ok", "error", false);
+            }
+            else if (luontiKohdeY >= kohdeHuone.annaKoko()) {
+                DialogiIkkunat.viestiIkkuna("Virhe warpin asetusten tallentamisessa", "Kohteen Y-ruutu on kohdehuoneen kentän ulkopuolella!", "ok", "error", false);
+            }
+            else if (luontiKohdeX < 0 || luontiKohdeY < 0) {
+                throw new NumberFormatException();
+            }
+            else {
+                warp.asetaKohdeHuone(luontiKohdeHuone);
+                warp.asetaKohdeRuudut(luontiKohdeX, luontiKohdeY);
+                warp.asetaSuunta(suunta);
+                ArrayList<String> lisäOminaisuudet = new ArrayList<>();
+                lisäOminaisuudet.add("kohdehuone=" + luontiKohdeHuone);
+                lisäOminaisuudet.add("kohderuutuX=" + luontiKohdeX);
+                lisäOminaisuudet.add("kohderuutuY=" + luontiKohdeY);
+                lisäOminaisuudet.add("suunta=" + suunta);
+                warp.päivitäLisäOminaisuudet();
+                if (ikkuna != null) ikkuna.dispose();
+            }
         }
         catch (NumberFormatException e) {
             e.printStackTrace();
-            DialogiIkkunat.viestiIkkuna("Virhe huoneen luonnissa", "Virhe huoneen luonnissa. Tarkista, että koko on positiivinen kokonaisluku.", "ok", "error", false);
+            DialogiIkkunat.viestiIkkuna("Virhe warpin asetusten tallentamisessa", "Warpin asetuksia ei voitu tallentaa. Tarkista, että kohderuudut ovat positiivisia kokonaislukuja.", "ok", "error", false);
         }
         catch (Exception e) {
             e.printStackTrace();
-            DialogiIkkunat.viestiIkkuna("Virhe huoneen luonnissa", "Virhe huoneen luonnissa. Tarkista syötearvot.", "ok", "error", false);
+            DialogiIkkunat.viestiIkkuna("Virhe warpin asetusten tallentamisessa", "Warpin asetuksia ei voitu tallentaa. Tarkista syötearvot.", "ok", "error", false);
         }
-    }
-
-    public static void tarkistaHover(int hiiriX, int hiiriY) {
-        okNappi.hiiriSisällä(hiiriX, hiiriY);
-    }
-
-    public static void tarkistaNapit(int hiiriX, int hiiriY) {
-        if (okNappi.hiiriSisällä(hiiriX, hiiriY)) {
-            EditoriRuutu.avaaMuokkausIkkuna(false);
-            EditoriRuutu.estäVahinkoPainallukset = true;
-        }
-    }
-
-    public static void renderöi(Shader shader, Ikkuna window) {
-        otsikkoTeksti.päivitäTeksti("Muokkaa");
-        tiedotTeksti.päivitäTeksti("Tulossa myöhemmin");
-        pohja.renderöi(shader, window);
-        otsikko.renderöi(shader, window);
-        tiedot.renderöi(shader, window);
-        okNappi.renderöi(shader, window);
     }
 }

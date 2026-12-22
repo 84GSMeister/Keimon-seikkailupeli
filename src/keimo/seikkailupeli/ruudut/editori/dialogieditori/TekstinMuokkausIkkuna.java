@@ -33,7 +33,7 @@ public class TekstinMuokkausIkkuna {
     }
 
     protected static void suljeTekstinMuokkausIkkuna() {
-        DialogiEditoriRuutu.dialogiEditorinTila = Tilat.PÄTKÄN_MUOKKAUS;
+        DialogiEditoriRuutu.dialogiEditorinTila = Tilat.SIVUN_MUOKKAUS;
     }
 
     protected static void tarkistaHover(int hiiriX, int hiiriY) {
@@ -46,10 +46,10 @@ public class TekstinMuokkausIkkuna {
             suljeTekstinMuokkausIkkuna();
             try {
                 if (muokkaaPuhujaa) {
-                    DialogiPätkänMuokkaus.muokattavaVdp.annaPuhujat()[DialogiTekstinMuokkaus.muokattavaIndeksi] = muokattavaTeksti;
+                    DialogiPätkänMuokkaus.muokattavaVdp.annaPuhujat()[DialogiSivunMuokkaus.muokattavaIndeksi] = muokattavaTeksti;
                 }
                 else {
-                    DialogiPätkänMuokkaus.muokattavaVdp.annaTekstit()[DialogiTekstinMuokkaus.muokattavaIndeksi] = muokattavaTeksti;
+                    DialogiPätkänMuokkaus.muokattavaVdp.annaTekstit()[DialogiSivunMuokkaus.muokattavaIndeksi] = muokattavaTeksti;
                 }
             }
             catch (Exception e) {

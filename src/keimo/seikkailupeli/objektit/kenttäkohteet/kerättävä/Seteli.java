@@ -16,6 +16,7 @@ public final class Seteli extends Kerättävä {
 
     @Override
     public void kerää() {
+        super.kerää();
         Pelaaja.raha += 20;
         Äänet.toistaSFX("Raha2", false);
     }

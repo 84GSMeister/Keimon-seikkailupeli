@@ -167,12 +167,12 @@ public class Dekoodaus {
                 // Tehdään käänteinen array jos halutaan toistaa takaperin.
                 short[] samplesReversed = new short[samples.length];
                 if (channels == 2) {
-                    for (int i = 0; i < samplesReversed.length; i++) {
+                    for (int i = 0; i < samplesReversed.length-1; i++) {
                         samplesReversed[samples.length-1 -i + (i % 2 == 0 ? -1 : 1)] = samples[i];
                     }
                 }
                 else if (channels == 1) {
-                    for (int i = 0; i < samplesReversed.length; i++) {
+                    for (int i = 0; i < samplesReversed.length-1; i++) {
                         samplesReversed[samples.length-1 -i] = samples[i];
                     }
                 }

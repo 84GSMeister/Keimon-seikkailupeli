@@ -9,9 +9,13 @@ import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.objektit.PeliObjekti;
+import keimo.seikkailupeli.objektit.kenttäkohteet.VisuaalinenObjekti;
+import keimo.seikkailupeli.objektit.kenttäkohteet.avattavaEste.AvattavaEste;
 import keimo.seikkailupeli.objektit.kenttäkohteet.kenttäNPC.NPC_KenttäKohde;
 import keimo.seikkailupeli.objektit.kenttäkohteet.warp.Warp;
 import keimo.seikkailupeli.ruudut.editori.EditoriRuutu;
+import keimo.seikkailupeli.ruudut.editori.muokkausikkunat.KoristeEsineenMuokkausIkkuna;
+import keimo.seikkailupeli.ruudut.editori.muokkausikkunat.MuokkausIkkuna;
 import keimo.seikkailupeli.ruudut.editori.muokkausikkunat.WarpMuokkausIkkuna;
 
 import java.util.ArrayList;
@@ -32,56 +36,64 @@ public class PopupValikko {
     private static PeliObjekti obj;
     private static int hiirenSijX = 0;
     private static int hiirenSijY = 0;
+    private static Object lukko = new Object();
 
     public static void avaaPopup() {
         luoValikko = true;
     }
 
     private static void luoPopupValikko() {
-        popupNapit.clear();
-        obj = EditoriRuutu.ladattuHuone.annaHuoneenKenttäSisältö()[EditoriRuutu.tileX][EditoriRuutu.tileY];
-        if (obj instanceof Warp) {
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Tiedot", Väri.white, 300, 48)));
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Muokkaa", Väri.white, 300, 48)));
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Poista", Väri.white, 300, 48)));
+        synchronized(lukko) {
+            popupNapit.clear();
+            obj = EditoriRuutu.ladattuHuone.annaHuoneenKenttäSisältö()[EditoriRuutu.tileX][EditoriRuutu.tileY];
+            if (obj instanceof Warp || obj instanceof NPC_KenttäKohde || obj instanceof AvattavaEste || obj instanceof VisuaalinenObjekti) {
+                popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Tiedot", Väri.white, 300, 48)));
+                popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Muokkaa", Väri.white, 300, 48)));
+                popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Poista", Väri.white, 300, 48)));
+            }
+            else {
+                popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Tiedot", Väri.white, 300, 48)));
+                popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Poista", Väri.white, 300, 48)));
+            }
+            luoValikko = false;
         }
-        else if (obj instanceof NPC_KenttäKohde) {
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Tiedot", Väri.white, 300, 48)));
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Muokkaa", Väri.white, 300, 48)));
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Poista", Väri.white, 300, 48)));
-        }
-        else {
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Tiedot", Väri.white, 300, 48)));
-            popupNapit.add(new Nappi(0.2f, 0.1f, 0, 0, new Teksti("Poista", Väri.white, 300, 48)));
-        }
-        luoValikko = false;
     }
 
     public static void tarkistaPopupHover(int hiiriX, int hiiriY) {
-        for (Nappi n : popupNapit) {
-            n.hiiriSisällä(hiiriX, hiiriY);
+        synchronized(lukko) {
+            for (Nappi n : popupNapit) {
+                n.hiiriSisällä(hiiriX, hiiriY);
+            }
         }
     }
 
     public static void tarkistaPainetutNapit(int hiiriX, int hiiriY) {
-        EditoriRuutu.avaaPopup(false);
-        for (Nappi n : popupNapit) {
-            if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                Renderöitävä sisältö = n.annaSisältö();
-                if (sisältö instanceof Teksti) {
-                    String valinta = ((Teksti)sisältö).annaTeksti();
-                    switch (valinta) {
-                        case "Tiedot" -> {
-                            EditoriRuutu.avaaTietoIkkuna(true);
-                        }
-                        case "Muokkaa" -> {
-                            if (obj instanceof Warp) {
-                                WarpMuokkausIkkuna.luoIkkuna((Warp)obj);
+        synchronized(lukko) {
+            EditoriRuutu.avaaPopup(false);
+            for (Nappi n : popupNapit) {
+                if (n.hiiriSisällä(hiiriX, hiiriY)) {
+                    Renderöitävä sisältö = n.annaSisältö();
+                    if (sisältö instanceof Teksti) {
+                        String valinta = ((Teksti)sisältö).annaTeksti();
+                        switch (valinta) {
+                            case "Tiedot" -> {
+                                EditoriRuutu.avaaTietoIkkuna(true);
                             }
-                        }
-                        case "Poista" -> {
-                            EditoriRuutu.poistaObjekti();
-                            EditoriRuutu.estäVahinkoPainallukset = true;
+                            case "Muokkaa" -> {
+                                if (obj instanceof Warp) {
+                                    WarpMuokkausIkkuna.luoIkkuna((Warp)obj);
+                                }
+                                else if (obj instanceof VisuaalinenObjekti) {
+                                    KoristeEsineenMuokkausIkkuna.luoIkkuna((VisuaalinenObjekti)obj);
+                                } 
+                                else {
+                                    MuokkausIkkuna.avaaMuokkausIkkuna(obj);
+                                }
+                            }
+                            case "Poista" -> {
+                                EditoriRuutu.poistaObjekti();
+                                EditoriRuutu.estäVahinkoPainallukset = true;
+                            }
                         }
                     }
                 }

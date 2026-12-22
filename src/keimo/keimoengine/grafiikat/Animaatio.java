@@ -21,6 +21,11 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+/**
+ * Animaatio-luokka, joka toimii kuin Tekstuuri-luokka, mutta lataa tiedostosta useamman kuvan, ja luo niistä Animaatio-objektin, jossa kuva vaihtuu ajastetusti.
+ * Tuetut tiedostomuodot: GIF
+ */
+
 public class Animaatio extends Renderöitävä {
     private int pointer;
     private ArrayList<Tekstuuri> frames = new ArrayList<>();
@@ -31,6 +36,13 @@ public class Animaatio extends Renderöitävä {
     private int toistot;
     private int toistettu;
 
+    
+    /**
+     * Tuetut animaation tiedostomuodot : GIF
+     * @param tiedostonNimi Tiedoston nimi (koko polku alkaen pelin juuresta)
+     * @param fps Animaatiokuvan fps (0: lue tiedostosta)
+     * @param toistot Toistojen määrä (0: toista loputtomasti)
+     */
     public Animaatio(String tiedostonNimi, int fps, int toistot) {
         this.pointer = 0;
         this.elapsedTime = 0;
@@ -49,22 +61,23 @@ public class Animaatio extends Renderöitävä {
         }
     }
 
-    public Animaatio(String tiedostonNimi, int fps) {
-        this(tiedostonNimi, fps, 0);
+    /**
+     * Konstruktori, joka lukee animaatiotiedoston ja lukee fps:n tiedostosta.
+     * Tuetut animaation tiedostomuodot : GIF
+     * @param tiedostonNimi Tiedoston nimi (koko polku alkaen pelin juuresta)
+     * @param toistot Toistojen määrä (0: toista loputtomasti)
+     */
+    public Animaatio(String tiedostonNimi, int toistot) {
+        this(tiedostonNimi, 0, toistot);
     }
 
+    /**
+     * Konstruktori, joka lukee animaatiotiedoston, lukee fps:n tiedostosta ja luo jatkuvasti toistuvan animaatiokuvan.
+     * Tuetut animaation tiedostomuodot : GIF
+     * @param tiedostonNimi Tiedoston nimi (koko polku alkaen pelin juuresta)
+     */
     public Animaatio(String tiedostonNimi) {
         this(tiedostonNimi, 0, 0);
-        // ArrayList<ImageFrame> images = loadGif(tiedostonNimi);
-        // try {
-        //     for (ImageFrame image : images) {
-        //         frames.add(new Tekstuuri(image.getImage()));
-        //         this.fps = image.getDelay()/100d;
-        //     }
-        // }
-        // catch (Exception e) {
-        //     e.printStackTrace();
-        // }
     }
 
     public ArrayList<Tekstuuri> annaFramet() {
@@ -111,9 +124,8 @@ public class Animaatio extends Renderöitävä {
     }
 
     /**
-     * Jos haluat käyttää tätä funktiota:
-     * Luo samanniminen tyhjä kansio alkuperäisen GIF-tiedoston hakemistoon (ilman .gif-päätettä).
-     * GIF-kuvan framet tallennetaan PNG-formaatissa kansioon.
+     * Luo samannimisen tyhjän kansion alkuperäisen GIF-tiedoston hakemistoon,
+     * ja tallentaa GIF-kuvan framet PNG-formaatissa kansioon.
      * @param tiedostonNimi lähdetiedosto
      */
     public static void exportGifFramesAsPng(String tiedostonNimi) {
@@ -122,6 +134,8 @@ public class Animaatio extends Renderöitävä {
         try {
             if (tiedostonNimi.endsWith(".gif")) {
                 tiedostonNimi = tiedostonNimi.substring(0, tiedostonNimi.length()-4);
+                File kansio = new File(tiedostonNimi);
+                kansio.mkdir();
                 for (int i = 0; i < loadedGif.size(); i++) {
                     ImageIO.write(loadedGif.get(i).getImage(), "PNG", new File(tiedostonNimi + "/" + i + ".png"));
                 }

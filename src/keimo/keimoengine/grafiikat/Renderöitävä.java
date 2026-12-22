@@ -40,9 +40,6 @@ public abstract class Renderöitävä implements GLRenderöitävä {
             glGenerateMipmap(GL_TEXTURE_2D);
             tekstuureja++;
         }
-        else {
-
-        }
     }
 
     protected void poistaTekstuuri(int id) {
@@ -50,6 +47,9 @@ public abstract class Renderöitävä implements GLRenderöitävä {
         tekstuureja--;
     }
 
+    /**
+     * Jos tekstuurin lataaminen epäonnistuu, luodaan vakiotekstuuri, joka on magentan ja mustan ruudukkokuvio.
+     */
     protected void luoVakioTekstuuri() {
         leveys = 2;
         korkeus = 2;
@@ -79,6 +79,10 @@ public abstract class Renderöitävä implements GLRenderöitävä {
 
         pixels.flip();
         luoTekstuuri(leveys, korkeus, pixels, GL_NEAREST);
+    }
+
+    public int annaId() {
+        return id;
     }
 
     public class VääräSäieException extends Exception {

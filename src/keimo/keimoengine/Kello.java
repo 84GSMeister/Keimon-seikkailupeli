@@ -65,6 +65,7 @@ public class Kello {
         globaaliTickit = 0;
         aikaReferenssi = System.nanoTime();
         ajastinPysäytetty = false;
+        kaksiDesimaalia.setMinimumFractionDigits(2);
     }
 }
 

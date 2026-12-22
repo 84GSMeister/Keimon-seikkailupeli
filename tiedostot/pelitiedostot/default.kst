@@ -12,11 +12,6 @@ Huone 0:
     #tausta: tausta_puisto;
     #musa: puisto;
     #warp_vasen: 1;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
-    #tarina: ;
-    #tavoite: ;
     #kenttä: {
         Kolikko_4_13,
         Kuparilager_4_15,
@@ -957,11 +952,8 @@ Huone 1:
     #alue: Asuintalot;
     #tausta: tausta_asuintalot;
     #musa: overworld;
-    #warp_vasen: ;
     #warp_oikea: 0;
-    #warp_alas: ;
     #warp_ylös: 2;
-    #tarina: ;
     #tavoite: Sytytä nuotio;
     #kenttä: {
         Koriste-esine_0_15+ominaisuudet:[kuva=auto_harmaa_e.png],
@@ -1401,11 +1393,7 @@ Huone 2:
     #alue: Pelto;
     #tausta: tausta_pelto;
     #musa: overworld;
-    #warp_vasen: ;
-    #warp_oikea: ;
     #warp_alas: 1;
-    #warp_ylös: ;
-    #tarina: ;
     #tavoite: Etsi Pasi;
     #kenttä: {
         Leivonta-ainekset_0_0,
@@ -2972,7 +2960,6 @@ Huone 3:
     #alue: Metsä;
     #tausta: tausta_metsä;
     #musa: metsä;
-    #warp_vasen: ;
     #warp_oikea: 7;
     #warp_alas: 1;
     #warp_ylös: 6;
@@ -3910,7 +3897,7 @@ Huone 3:
         Tile_29_29+ominaisuudet:[kuva=pensas_e.png];
     }
     #npc: {
-        Asevihu_19_24+ominaisuudet:[liiketapa=LOOP_YLÖS_ALAS,suunta=Ylös];
+        Asevihu_19_24+ominaisuudet:[liiketapa=ASEVIHU_LIIKE,suunta=Ylös];
     }
 /Huone
 Huone 4:
@@ -3919,12 +3906,6 @@ Huone 4:
     #alue: Kauppa;
     #tausta: tausta_kauppa_piha;
     #musa: kauppa;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
-    #tarina: ;
-    #tavoite: ;
     #kenttä: {
         Leivonta-ainekset_0_0,
         Koriste-esine_1_6+ominaisuudet:[kääntö=180,kuva=pöydännurkka_vapaa_e.png],
@@ -5061,12 +5042,7 @@ Huone 5:
     #alue: Koti;
     #tausta: tausta_koti;
     #musa: koti;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: koti;
-    #tavoite: ;
     #kenttä: {
         Koriste-esine_0_1+ominaisuudet:[kuva=pöydänreuna_pc_e.png],
         Paperi_0_3,
@@ -5402,11 +5378,7 @@ Huone 6:
     #alue: Metsä;
     #tausta: tausta_metsä;
     #musa: metsä;
-    #warp_vasen: ;
-    #warp_oikea: ;
     #warp_alas: 3;
-    #warp_ylös: ;
-    #tarina: ;
     #tavoite: Avaa takahuone;
     #kenttä: {
         Kuparilager_1_1,
@@ -5586,10 +5558,6 @@ Huone 7:
     #tausta: tausta_metsä;
     #musa: metsä;
     #warp_vasen: 3;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
-    #tarina: ;
     #tavoite: Etsi pesäpallomaila;
     #kenttä: {
         Puuovi_6_1+ominaisuudet:[kohdehuone=10,kohderuutuX=29,kohderuutuY=39,suunta=Ylös],
@@ -5706,12 +5674,6 @@ Huone 8:
     #alue: Asuintalot;
     #tausta: tausta_asuintalot;
     #musa: overworld;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
-    #tarina: ;
-    #tavoite: ;
     #kenttä: {
         Oviruutu_0_18+ominaisuudet:[kohdehuone=0,kohderuutuX=29,kohderuutuY=14,suunta=Vasen],
         Kolikko_7_52,
@@ -13221,10 +13183,6 @@ Huone 9:
     #alue: Baari;
     #tausta: tausta_baari;
     #musa: baari;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: baari;
     #tavoite: Sytytä nuotio;
     #kenttä: {
@@ -13292,7 +13250,8 @@ Huone 9:
         Koriste-esine_18_5+ominaisuudet:[kääntö=90,kuva=wc_suihku.png],
         Kauppias_18_16+ominaisuudet:[dialogi=vakio],
         Baariruutu_18_18+ominaisuudet:[tyyppi=normaali],
-        Pelikone_22_3+ominaisuudet:[tyyppi=0],
+        Pelikone_22_1+ominaisuudet:[peilaus=x,tyyppi=0],
+        Koriste-esine_22_3+ominaisuudet:[kääntö=270,peilaus=xy,kuva=tuoli.png],
         Koriste-esine_22_6+ominaisuudet:[kääntö=270,peilaus=y,kuva=tuoli.png],
         Koriste-esine_22_8+ominaisuudet:[kääntö=270,peilaus=xy,kuva=tuoli.png],
         Koriste-esine_22_11+ominaisuudet:[kääntö=270,peilaus=y,kuva=tuoli.png],
@@ -14245,49 +14204,44 @@ Huone 10:
     #alue: Temppeli;
     #tausta: tausta_temppeli;
     #musa: temppeli;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: temppeli;
-    #tavoite: ;
     #kenttä: {
         Nappi_1_18,
         Nappi_1_21,
         Painelaatta_3_13+ominaisuudet:[vihollinen=Pikkuvihu],
-        Koriste-esine_3_21+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_3_22+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_3_23+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
+        Koriste-esine_3_21+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_3_22+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_3_23+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
         Painelaatta_3_26+ominaisuudet:[vihollinen=Pikkuvihu],
         Koriste-esine_4_16+ominaisuudet:[kääntö=180,kuva=temppeli_pyykkikasa2.png],
         Koriste-esine_4_17+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png],
-        Koriste-esine_4_21+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_4_22+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_4_23+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
+        Koriste-esine_4_21+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_4_22+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_4_23+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
         Koriste-esine_5_16+ominaisuudet:[kääntö=180,kuva=temppeli_roskakasa1.png],
         Koriste-esine_5_18+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa2.png],
-        Koriste-esine_5_21+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_5_22+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_5_23+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
+        Koriste-esine_5_21+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_5_22+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_5_23+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
         Koriste-esine_6_15+ominaisuudet:[kuva=temppeli_roskakasa1.png],
         Koriste-esine_6_18+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png],
-        Koriste-esine_6_21+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
-        Koriste-esine_6_22+ominaisuudet:[kääntö=180,kuva=temppeli_pyykkikasa2.png,katsottava=kyllä,dialogi=temppeli_pyykki2],
+        Koriste-esine_6_21+ominaisuudet:[kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
+        Koriste-esine_6_22+ominaisuudet:[kääntö=180,kuva=temppeli_pyykkikasa2.png,dialogi=temppeli_pyykki2],
         Koriste-esine_7_16+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa2.png],
         Koriste-esine_7_18+ominaisuudet:[kuva=temppeli_pyykkikasa2.png],
         Portti_9_13+ominaisuudet:[triggerit=3_13;],
         Portti_9_26+ominaisuudet:[triggerit=3_26;],
         Koriste-esine_16_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_16_34+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
+        Koriste-esine_16_34+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
         Koriste-esine_17_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_17_32+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
-        Koriste-esine_17_33+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
-        Koriste-esine_17_34+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
-        Koriste-esine_17_35+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
+        Koriste-esine_17_32+ominaisuudet:[kääntö=270,kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
+        Koriste-esine_17_33+ominaisuudet:[peilaus=x,kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
+        Koriste-esine_17_34+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
+        Koriste-esine_17_35+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
         Koriste-esine_18_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_18_32+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
-        Koriste-esine_18_33+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
-        Koriste-esine_18_34+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,katsottava=kyllä,dialogi=temppeli_pyykki1],
+        Koriste-esine_18_32+ominaisuudet:[kääntö=90,kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
+        Koriste-esine_18_33+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
+        Koriste-esine_18_34+ominaisuudet:[kuva=temppeli_pyykkikasa1.png,dialogi=temppeli_pyykki1],
         Koriste-esine_19_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_20_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_21_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
@@ -14299,62 +14253,62 @@ Huone 10:
         Koriste-esine_22_23+ominaisuudet:[kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_22_24+ominaisuudet:[kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_22_25+ominaisuudet:[kuva=temppeli_kaide_sisäkulma_e.png],
-        Koriste-esine_22_29+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
+        Koriste-esine_22_29+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
         Koriste-esine_23_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_23_30+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_23_31+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_23_35+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
+        Koriste-esine_23_30+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_23_31+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_23_35+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
         Koriste-esine_24_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_24_29+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_24_30+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_24_31+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_24_32+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_24_33+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
+        Koriste-esine_24_29+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_24_30+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_24_31+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_24_32+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_24_33+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
         Koriste-esine_25_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_25_30+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_25_31+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_25_32+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_25_33+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_25_34+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_26_29+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_26_31+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_26_35+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_27_31+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_27_32+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_27_33+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
-        Koriste-esine_28_35+ominaisuudet:[kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
+        Koriste-esine_25_30+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_25_31+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_25_32+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_25_33+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_25_34+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_26_29+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_26_31+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_26_35+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_27_31+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_27_32+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_27_33+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
+        Koriste-esine_28_35+ominaisuudet:[kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
         Puuovi_29_1+ominaisuudet:[kohdehuone=11,kohderuutuX=7,kohderuutuY=15,suunta=Ylös],
         Portti_29_7+ominaisuudet:[triggerit=1_18;1_21;],
-        Koriste-esine_29_36+ominaisuudet:[kääntö=270,peilaus=x,kuva=temppeli_roskakasa1.png,katsottava=kyllä,dialogi=temppeli_roska1],
+        Koriste-esine_29_36+ominaisuudet:[kääntö=270,peilaus=x,kuva=temppeli_roskakasa1.png,dialogi=temppeli_roska1],
         Oviruutu_29_39+ominaisuudet:[kohdehuone=7,kohderuutuX=6,kohderuutuY=1,suunta=Alas],
         Puuovi_30_1+ominaisuudet:[kohdehuone=11,kohderuutuX=8,kohderuutuY=15,suunta=Ylös],
         Portti_30_7+ominaisuudet:[triggerit=58_18;58_21;],
         Oviruutu_30_39+ominaisuudet:[kohdehuone=7,kohderuutuX=7,kohderuutuY=1,suunta=Alas],
         Koriste-esine_32_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_33_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_33_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_33_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_33_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_33_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_33_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_33_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_33_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_33_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_33_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_33_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_34_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_34_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_34_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_34_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_34_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_34_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_34_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_34_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_34_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_34_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_34_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_35_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_35_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_35_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_35_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_35_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_35_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_35_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_33+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_35_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_36_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_36_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_36_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_36_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_36_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_36_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_36_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_36_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_36_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_36_36+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
         Koriste-esine_37_18+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_ulkokulma_e.png],
         Koriste-esine_37_19+ominaisuudet:[kääntö=180,kuva=temppeli_kaide_sivu_e.png],
@@ -14364,10 +14318,10 @@ Huone 10:
         Koriste-esine_37_23+ominaisuudet:[kääntö=180,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_37_24+ominaisuudet:[kääntö=180,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_37_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sisäkulma_e.png],
-        Koriste-esine_37_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_37_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_37_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_37_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_37_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_37_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_37_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_37_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_37_35+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
         Koriste-esine_37_37+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
         Koriste-esine_38_21+ominaisuudet:[kuva=temppeli_tölkkipino.png],
@@ -14375,11 +14329,11 @@ Huone 10:
         Koriste-esine_38_23+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_38_24+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_38_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_38_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_38_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_38_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_38_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_38_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_38_28+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_38_29+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_38_30+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_38_31+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_38_32+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_39_19+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_39_20+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_39_21+ominaisuudet:[kuva=temppeli_tölkkipino.png],
@@ -14396,8 +14350,8 @@ Huone 10:
         Koriste-esine_40_29+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
         Koriste-esine_40_32+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
         Koriste-esine_40_33+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
-        Koriste-esine_40_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_40_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_40_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_40_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_41_20+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_41_21+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_41_22+ominaisuudet:[kuva=temppeli_tölkkipino.png],
@@ -14405,11 +14359,11 @@ Huone 10:
         Koriste-esine_41_24+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_41_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
         Koriste-esine_41_30+ominaisuudet:[kääntö=90,kuva=temppeli_tölkkipino.png],
-        Koriste-esine_41_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_41_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_41_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_41_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_41_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_41_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_41_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_41_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_41_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_41_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_42_18+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_42_19+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_42_20+ominaisuudet:[kuva=temppeli_tölkkipino.png],
@@ -14418,11 +14372,11 @@ Huone 10:
         Koriste-esine_42_23+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_42_24+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_42_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_42_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_42_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_42_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_42_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_42_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_42_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_42_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_42_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_42_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_42_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Koriste-esine_43_19+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_43_20+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_43_21+ominaisuudet:[kuva=temppeli_tölkkipino.png],
@@ -14430,51 +14384,51 @@ Huone 10:
         Koriste-esine_43_23+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_43_24+ominaisuudet:[kuva=temppeli_tölkkipino.png],
         Koriste-esine_43_25+ominaisuudet:[kääntö=90,kuva=temppeli_kaide_sivu_e.png],
-        Koriste-esine_43_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_43_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_43_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_43_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
-        Koriste-esine_43_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit2],
+        Koriste-esine_43_34+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_43_35+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_43_36+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_43_37+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
+        Koriste-esine_43_38+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit2],
         Portti_50_13+ominaisuudet:[triggerit=56_13;],
         Portti_50_26+ominaisuudet:[triggerit=56_26;],
-        Koriste-esine_51_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_51_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_51_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_51_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_51_21+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_51_22+ominaisuudet:[kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_51_23+ominaisuudet:[kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_52_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_52_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_52_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_52_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_52_21+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_52_22+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_52_23+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_53_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_53_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_53_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_53_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_53_21+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_53_22+ominaisuudet:[kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_53_23+ominaisuudet:[kääntö=270,peilaus=x,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_54_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_54_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_54_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_54_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_54_21+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_54_22+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_54_23+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
-        Koriste-esine_55_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_55_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_55_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_55_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_55_21+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa2.png,katsottava=kyllä,dialogi=temppeli_roska2],
+        Koriste-esine_51_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_51_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_51_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_51_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_51_21+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_51_22+ominaisuudet:[kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_51_23+ominaisuudet:[kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_52_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_52_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_52_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_52_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_52_21+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_52_22+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_52_23+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_53_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_53_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_53_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_53_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_53_21+ominaisuudet:[kääntö=270,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_53_22+ominaisuudet:[kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_53_23+ominaisuudet:[kääntö=270,peilaus=x,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_54_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_54_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_54_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_54_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_54_21+ominaisuudet:[kääntö=90,peilaus=x,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_54_22+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_54_23+ominaisuudet:[kääntö=90,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
+        Koriste-esine_55_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_55_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_55_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_55_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_55_21+ominaisuudet:[peilaus=x,kuva=temppeli_roskakasa2.png,dialogi=temppeli_roska2],
         Painelaatta_56_13+ominaisuudet:[vihollinen=Pikkuvihu],
-        Koriste-esine_56_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_56_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_56_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
-        Koriste-esine_56_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,katsottava=kyllä,dialogi=temppeli_tölkit1],
+        Koriste-esine_56_15+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_56_16+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_56_17+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
+        Koriste-esine_56_18+ominaisuudet:[kuva=temppeli_tölkkipino.png,dialogi=temppeli_tölkit1],
         Painelaatta_56_26+ominaisuudet:[vihollinen=Pikkuvihu],
         Nappi_58_18,
         Nappi_58_21;
@@ -15932,10 +15886,6 @@ Huone 11:
     #alue: Temppeli;
     #tausta: tausta_kaboom;
     #musa: boss;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: boss;
     #tavoite: Etsi pesäpallomaila;
     #kenttä: {
@@ -16215,12 +16165,7 @@ Huone 12:
     #alue: Kuu;
     #tausta: tausta_kuu;
     #musa: kuu;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: kuu;
-    #tavoite: ;
     #kenttä: {
         Oviruutu_2_0+ominaisuudet:[kohdehuone=3,kohderuutuX=25,kohderuutuY=12,suunta=Ylös],
         Koriste-esine_2_2+ominaisuudet:[kuva=kuu_exit_kyltti.png],
@@ -18776,10 +18721,6 @@ Huone 13:
     #alue: Baari;
     #tausta: tausta_baari;
     #musa: baari_sala;
-    #warp_vasen: ;
-    #warp_oikea: ;
-    #warp_alas: ;
-    #warp_ylös: ;
     #tarina: baari_salahuone;
     #tavoite: Löydä salahuone;
     #kenttä: {
@@ -19738,22 +19679,6 @@ Huone 13:
     #npc: {
     }
 /Huone
-Tarina 4:
-    #nimi: metsä;
-    #pituus: 1;
-    #sivut: {
-        kuva 0: tarina_metsä;
-        teksti 0: Ennen kuin huomaatkaan, saavut velhometsän suulle. Omituiset otukset vaikuttaisivat tulevan sieltäpäin. Tästä eteenpäin kannattaa olla varuillaan: Sokkeloisessa metsässä on helppo eksyä, eikä koskaan tiedä, millaisia hyypiöitä tulee vastaan.;
-    }
-/Tarina
-Tarina 6:
-    #nimi: boss;
-    #pituus: 1;
-    #sivut: {
-        kuva 0: tarina_boss;
-        teksti 0: Koluttuasi temppeliä kohtaat ilkeän hahmon, joka on tämän kaiken takana. Hän yrittää johdattaa sinut pois kaidalta tieltä hirveiden pelien äärelle. Sinun täytyy pysyä lujana ja vastustaa hänen houkutuksia. Torju hänen häveliäät pyyntönsä kaikin keinoin!;
-    }
-/Tarina
 Tarina 0:
     #nimi: alku;
     #pituus: 3;
@@ -19764,22 +19689,6 @@ Tarina 0:
         teksti 1: Valonsäteet jatkoivat Keimon kiusaamista myös sen jälkeen, kun hän oli saanut silmänsä auki. Säteet eivät tuoneet hänen verkkokalvoilleen kuvia, joita hän olisi tunnistanut. Sen sijaan Keimon verkkokalvot täyttyivät kuvista, jotka olisivat tuhonneet heikomman mielen.;
         kuva 2: tarina_alku_3;
         teksti 2: Puisto on autioitunut tavallisista ihmisistä. Niiden sijaan puistot ja kadut ovat tulvillaan ilkeän näköisiä, aseistautuneita hyypiöitä. Ne ryntäilevät nopeasti pensaiden välillä, kuin etsien vankikarkuria. Tunnelma on uhkaava, ja huolestuttavat ajatukset vaivaavat sankariamme. -Etsivätkö ne minua? Ovatko ne hävittäneet jo kaikki muut? Mitä hirveyksiä täällä tapahtuu? Minun on heti päästävä kotiin! pohtii Keimo hätääntyneenä.;
-    }
-/Tarina
-Tarina 7:
-    #nimi: kuu;
-    #pituus: 1;
-    #sivut: {
-        kuva 0: tarina_kuu;
-        teksti 0: Mitä nyt tapahtuu? Tuntuu kuin irtoaisit kehostasi.;
-    }
-/Tarina
-Tarina 5:
-    #nimi: temppeli;
-    #pituus: 1;
-    #sivut: {
-        kuva 0: tarina_pelto;
-        teksti 0: Mikäs paikka tämä on?;
     }
 /Tarina
 Tarina 1:
@@ -19806,6 +19715,38 @@ Tarina 3:
     #sivut: {
         kuva 0: tarina_pelto;
         teksti 0: Otukset vaikuttaisivat tulevan pohjoisen suunnalta sieltä, missä metsäkin on. Pitäisiköhän seurata niitä sinne?;
+    }
+/Tarina
+Tarina 4:
+    #nimi: metsä;
+    #pituus: 1;
+    #sivut: {
+        kuva 0: tarina_metsä;
+        teksti 0: Ennen kuin huomaatkaan, saavut velhometsän suulle. Omituiset otukset vaikuttaisivat tulevan sieltäpäin. Tästä eteenpäin kannattaa olla varuillaan: Sokkeloisessa metsässä on helppo eksyä, eikä koskaan tiedä, millaisia hyypiöitä tulee vastaan.;
+    }
+/Tarina
+Tarina 5:
+    #nimi: temppeli;
+    #pituus: 1;
+    #sivut: {
+        kuva 0: tarina_pelto;
+        teksti 0: Mikäs paikka tämä on?;
+    }
+/Tarina
+Tarina 6:
+    #nimi: boss;
+    #pituus: 1;
+    #sivut: {
+        kuva 0: tarina_boss;
+        teksti 0: Koluttuasi temppeliä kohtaat ilkeän hahmon, joka on tämän kaiken takana. Hän yrittää johdattaa sinut pois kaidalta tieltä hirveiden pelien äärelle. Sinun täytyy pysyä lujana ja vastustaa hänen houkutuksia. Torju hänen häveliäät pyyntönsä kaikin keinoin!;
+    }
+/Tarina
+Tarina 7:
+    #nimi: kuu;
+    #pituus: 1;
+    #sivut: {
+        kuva 0: tarina_kuu;
+        teksti 0: Mitä nyt tapahtuu? Tuntuu kuin irtoaisit kehostasi.;
     }
 /Tarina
 Tarina 8:

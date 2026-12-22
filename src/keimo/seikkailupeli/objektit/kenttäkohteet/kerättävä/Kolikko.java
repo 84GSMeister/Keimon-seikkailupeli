@@ -1,6 +1,7 @@
 package keimo.seikkailupeli.objektit.kenttäkohteet.kerättävä;
 
 import keimo.seikkailupeli.assets.Assets;
+import keimo.seikkailupeli.assets.KuvaObjekti;
 import keimo.seikkailupeli.objektit.Pelaaja;
 import keimo.seikkailupeli.äänet.Äänet;
 
@@ -20,6 +21,8 @@ public final class Kolikko extends Kerättävä {
     
     @Override
     public void kerää() {
+        super.kerää();
+        super.keräysEfekti = new KuvaObjekti(Assets.annaTekstuuri("efekti_kolikko"));
         Pelaaja.raha += 1;
         Äänet.toistaSFX(super.nimi, true);
     }

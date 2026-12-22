@@ -85,7 +85,7 @@ public class GrafiikkaAsetusRuutu {
     "0: Täysin pimeä\n" +
     "1: Täysin kirkas\n" +
     "Oletus: 1";
-    private static String infoTekstiVsync = "Pystysynkronointi (V-sync)\n" +
+    private static String infoTekstiVsync = "Pystytahdistus (V-sync)\n" +
     "Lukitsee pelin päivitysnopeuden näytön virkistystaajuuteen.\n" +
     "Voi aiheuttaa lisäviivettä syötteeseen.\n" +
     "Oletus: Ei";

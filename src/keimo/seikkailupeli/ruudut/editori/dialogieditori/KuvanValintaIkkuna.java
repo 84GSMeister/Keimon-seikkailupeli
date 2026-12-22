@@ -38,7 +38,7 @@ public class KuvanValintaIkkuna {
     }
 
     protected static void suljeKuvanValintaIkkuna() {
-        DialogiEditoriRuutu.dialogiEditorinTila = Tilat.PÄTKÄN_MUOKKAUS;
+        DialogiEditoriRuutu.dialogiEditorinTila = Tilat.SIVUN_MUOKKAUS;
     }
 
     protected static void tarkistaHover(int hiiriX, int hiiriY) {
@@ -64,7 +64,7 @@ public class KuvanValintaIkkuna {
             try {
                 for (Nappi n : kuvaVaihtoehdot.keySet()) {
                     if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                        DialogiPätkänMuokkaus.muokattavaVdp.annaKuvienTiedostoNimet()[DialogiTekstinMuokkaus.muokattavaIndeksi] = kuvaVaihtoehdot.get(n);
+                        DialogiPätkänMuokkaus.muokattavaVdp.annaKuvienTiedostoNimet()[DialogiSivunMuokkaus.muokattavaIndeksi] = kuvaVaihtoehdot.get(n);
                         suljeKuvanValintaIkkuna();
                         break;
                     }

@@ -1,9 +1,9 @@
-uniform float      time;
-float gTime = 0.;
-const float REPEAT = 5.0;
+uniform float       time;
+float               gTime = 0.;
+const float         REPEAT = 5.0;
 varying vec2        frag_coords;
+uniform sampler2D   sampler;
 
-//https://iquilezles.org/articles/palettes/
 vec3 palette( float t ) {
     vec3 a = vec3(0.5, 0.5, 0.5);
     vec3 b = vec3(0.5, 0.5, 0.5);
@@ -13,9 +13,7 @@ vec3 palette( float t ) {
     return a + b*cos( 6.28318*(c*t+d) );
 }
 
-//https://www.shadertoy.com/view/mtyGWy
 void main() {
-    //vec2 uv = (frag_coords * 2.0 - iResolution.xy) / iResolution.y;
 	vec2 uv = frag_coords*4.0;
     vec2 uv0 = uv;
     vec3 finalColor = vec3(0.0);
@@ -35,5 +33,6 @@ void main() {
         finalColor += col * d;
     }
         
-    gl_FragColor = vec4(finalColor, 1.0);
+    //gl_FragColor = vec4(finalColor, 1.0);
+	gl_FragColor = 0.25*texture2D(sampler, frag_coords) + vec4(finalColor, 1.0);
 }

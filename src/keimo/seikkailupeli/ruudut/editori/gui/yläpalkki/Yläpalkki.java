@@ -10,31 +10,32 @@ import keimo.keimoengine.grafiikat.guikomponentit.LabelKomponentti;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
 import keimo.seikkailupeli.assets.Assets;
+import keimo.seikkailupeli.objektit.Pelaaja;
 import keimo.seikkailupeli.objektit.PeliObjekti;
 import keimo.seikkailupeli.ruudut.editori.EditoriRuutu;
 import keimo.seikkailupeli.ruudut.editori.gui.HuoneenLuontiIkkuna;
-import keimo.seikkailupeli.ruudut.editori.gui.MuokkausIkkuna;
+import keimo.seikkailupeli.ruudut.editori.muokkausikkunat.HuoneenMuokkausIkkuna;
 
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 public class Yläpalkki {
 
-    private static Renderöitävä pohjaVasenTekstuuri = Assets.annaTekstuuri("editori_yläpalkki_pohja_vasen");
-    private static Renderöitävä pohjaKeskiTekstuuri = Assets.annaTekstuuri("editori_yläpalkki_pohja_keski");
-    private static LabelKomponentti pohjaVasenLabel = new LabelKomponentti(0.25f, 0.15f, -0.75f, 0.85f, pohjaVasenTekstuuri);
-    private static LabelKomponentti pohjaKeskiLabel = new LabelKomponentti(0.5f, 0.15f, 0, 0.85f, pohjaKeskiTekstuuri);
-    private static LabelKomponentti pohjaOikeaLabel = new LabelKomponentti(0.25f, 0.15f, 0.75f, 0.85f, pohjaVasenTekstuuri);
+    private static Renderöitävä pohja1xTekstuuri = Assets.annaTekstuuri("editori_yläpalkki_pohja_1x");
+    private static Renderöitävä pohja2xTekstuuri = Assets.annaTekstuuri("editori_yläpalkki_pohja_2x");
+    private static Renderöitävä pohja3xTekstuuri = Assets.annaTekstuuri("editori_yläpalkki_pohja_3x");
+    private static LabelKomponentti pohjaVasenLabel = new LabelKomponentti(0.75f, 0.15f, -0.25f, 0.85f, pohja3xTekstuuri);
+    private static LabelKomponentti pohjaOikeaLabel = new LabelKomponentti(0.25f, 0.15f, 0.75f, 0.85f, pohja1xTekstuuri);
     private static Nappi välilehtiTiedostoNappi = new Nappi(0.122f, 0.045f, -0.872f, 0.94f, Assets.annaTekstuuri("editori_välilehti_tiedosto"), new TooltipTeksti("Tiedosto"));
-    private static Nappi välilehtiKenttäNappi = new Nappi(0.122f, 0.045f, -0.872f, 0.85f, Assets.annaTekstuuri("editori_välilehti_kenttä"), new TooltipTeksti("Kenttä"));
-    private static Nappi välilehtiNäytäNappi = new Nappi(0.122f, 0.045f, -0.628f, 0.94f, Assets.annaTekstuuri("editori_välilehti_näytä"), new TooltipTeksti("Näytä"));
-    private static Nappi välilehtiLisäosatNappi = new Nappi(0.122f, 0.045f, -0.628f, 0.85f, Assets.annaTekstuuri("editori_välilehti_lisäosat"), new TooltipTeksti("Lisäosat"));
+    private static Nappi välilehtiKenttäNappi = new Nappi(0.122f, 0.045f, -0.628f, 0.94f, Assets.annaTekstuuri("editori_välilehti_kenttä"), new TooltipTeksti("Kenttä"));
+    private static Nappi välilehtiNäytäNappi = new Nappi(0.122f, 0.045f, -0.384f, 0.94f, Assets.annaTekstuuri("editori_välilehti_näytä"), new TooltipTeksti("Näytä"));
+    private static Nappi välilehtiLisäosatNappi = new Nappi(0.122f, 0.045f, -0.140f, 0.94f, Assets.annaTekstuuri("editori_välilehti_lisäosat"), new TooltipTeksti("Lisäosat"));
 
-    private static Nappi vaihdaHuonettaNappiVasen = new Nappi(-0.05f, 0.05f, 0.8f, 0.8f, Assets.annaTekstuuri("editori_huone_vaihda"), new TooltipTeksti("Edellinen huone"));
-    private static Nappi vaihdaHuonettaNappiOikea = new Nappi(0.05f, 0.05f, 0.9f, 0.8f, Assets.annaTekstuuri("editori_huone_vaihda"), new TooltipTeksti("Seuraava huone"));
-    private static Nappi uusiHuoneNappi = new Nappi(0.05f, 0.05f, 0.8f, 0.9f, Assets.annaTekstuuri("editori_huone_uusi"), new TooltipTeksti("Luo uusi huone"));
-    private static Nappi poistaHuoneNappi = new Nappi(0.05f, 0.05f, 0.9f, 0.9f, Assets.annaTekstuuri("editori_huone_poista"), new TooltipTeksti("Poista huone"));
-    private static Nappi huoneenTiedotNappi = new Nappi(0.125f, 0.125f, 0.625f, 0.85f, Assets.annaTekstuuri("editori_popup_pohja"), new TooltipTeksti("Huoneen asetukset"));
+    private static Nappi vaihdaHuonettaNappiVasen = new Nappi(-0.05f, 0.05f, 0.825f, 0.8f, Assets.annaTekstuuri("editori_huone_vaihda"), new TooltipTeksti("Edellinen huone"));
+    private static Nappi vaihdaHuonettaNappiOikea = new Nappi(0.05f, 0.05f, 0.925f, 0.8f, Assets.annaTekstuuri("editori_huone_vaihda"), new TooltipTeksti("Seuraava huone"));
+    private static Nappi uusiHuoneNappi = new Nappi(0.05f, 0.05f, 0.825f, 0.9f, Assets.annaTekstuuri("editori_huone_uusi"), new TooltipTeksti("Luo uusi huone"));
+    private static Nappi poistaHuoneNappi = new Nappi(0.05f, 0.05f, 0.925f, 0.9f, Assets.annaTekstuuri("editori_huone_poista"), new TooltipTeksti("Poista huone"));
+    private static Nappi huoneenTiedotNappi = new Nappi(0.125f, 0.125f, 0.65f, 0.85f, Assets.annaTekstuuri("editori_popup_pohja"), new TooltipTeksti("Huoneen asetukset"));
     private static Teksti huoneenIdTeksti;
     private static Teksti huoneenNimiTeksti;
     private static Teksti huoneenAlueTeksti;
@@ -136,8 +137,8 @@ public class Yläpalkki {
         else if (poistaHuoneNappi.hiiriSisällä(hiiriX, hiiriY)) {
             poistaHuoneNappi.poistaValinta();
             if (DialogiIkkunat.viestiIkkuna("Poista huone", "Haluatko varmasti poistaa huoneen " + EditoriRuutu.ladatunHuoneenId + "?", "yesno", "question", false)) {
-                if (EditoriRuutu.ladatunHuoneenId <= 0) {
-                    DialogiIkkunat.viestiIkkuna("Poista huone", "Huonetta 0 ei voi poistaa. Huoneen 0 on aina oltava aloitushuone", "ok", "error", false);
+                if (EditoriRuutu.ladatunHuoneenId == Pelaaja.alkuHuone) {
+                    DialogiIkkunat.viestiIkkuna("Poista huone", "Huonetta " + Pelaaja.alkuHuone + " ei voi poistaa, koska se on pelaajan aloitushuone. Aloituspisteen muokkaus lisätään tulevaisuudessa.", "ok", "error", false);
                 }
                 else {
                     EditoriRuutu.editorinHuoneKartta.remove(EditoriRuutu.ladatunHuoneenId);
@@ -147,7 +148,7 @@ public class Yläpalkki {
         }
         else if (huoneenTiedotNappi.hiiriSisällä(hiiriX, hiiriY)) {
             if (!vaihdaHuonettaNappiVasen.hiiriSisällä(hiiriX, hiiriY) && !vaihdaHuonettaNappiOikea.hiiriSisällä(hiiriX, hiiriY) && !uusiHuoneNappi.hiiriSisällä(hiiriX, hiiriY) && !poistaHuoneNappi.hiiriSisällä(hiiriX, hiiriY)) {
-                MuokkausIkkuna.luoIkkuna(EditoriRuutu.ladatunHuoneenId);
+                HuoneenMuokkausIkkuna.luoIkkuna(EditoriRuutu.ladatunHuoneenId);
             }
         }
     }
@@ -159,12 +160,15 @@ public class Yläpalkki {
 
     public static void renderöi(Shader shader, Ikkuna ikkuna) {
         pohjaVasenLabel.renderöi(shader, ikkuna);
-        pohjaKeskiLabel.renderöi(shader, ikkuna);
         pohjaOikeaLabel.renderöi(shader, ikkuna);
 
+        välilehtiTiedostoNappi.muutaOffsetY(nykyinenVälilehti == Välilehdet.TIEDOSTO ? 0.96f : 0.94f);
         välilehtiTiedostoNappi.renderöi(shader, ikkuna);
+        välilehtiKenttäNappi.muutaOffsetY(nykyinenVälilehti == Välilehdet.KENTTÄ ? 0.96f : 0.94f);
         välilehtiKenttäNappi.renderöi(shader, ikkuna);
+        välilehtiNäytäNappi.muutaOffsetY(nykyinenVälilehti == Välilehdet.NÄYTÄ ? 0.96f : 0.94f);
         välilehtiNäytäNappi.renderöi(shader, ikkuna);
+        välilehtiLisäosatNappi.muutaOffsetY(nykyinenVälilehti == Välilehdet.LISÄOSAT ? 0.96f : 0.94f);
         välilehtiLisäosatNappi.renderöi(shader, ikkuna);
 
         switch (nykyinenVälilehti) {
@@ -182,14 +186,14 @@ public class Yläpalkki {
             }
         }
         renderöiHuoneenTiedot(shader, ikkuna);
-        renderöiTooltipTekstit(shader, ikkuna);
+        if (EditoriRuutu.tooltipitNäkyvissä) renderöiTooltipTekstit(shader, ikkuna);
     }
 
     private static void renderöiHuoneenTiedot(Shader shader, Ikkuna ikkuna) {
         huoneenTiedotNappi.renderöi(shader, ikkuna);
 
         float scaleX = 0.2f, scaleY = 0.025f;
-        float offsetX = 0.725f, offsetY = 0.94f;
+        float offsetX = 0.75f, offsetY = 0.94f;
         huoneenIdTeksti.päivitäTeksti("ID: " + EditoriRuutu.ladatunHuoneenId);
         huoneenIdTeksti.bind(0);
         renderöiKomponentti(shader, huoneenIdTeksti, ikkuna, scaleX, scaleY, 1, offsetX, offsetY, 0);

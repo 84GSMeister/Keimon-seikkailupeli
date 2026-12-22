@@ -64,7 +64,7 @@ public class KuvanValintaIkkuna {
             try {
                 for (Nappi n : kuvaVaihtoehdot.keySet()) {
                     if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                        TarinaPätkänValinta.muokattavaTarinaPätkä.annaKuvatiedostot()[TarinaPätkänValinta.muokattavaIndeksi] = kuvaVaihtoehdot.get(n);
+                        TarinanSivunMuokkaus.muokattavaTarinaPätkä.annaKuvatiedostot()[TarinanSivunMuokkaus.muokattavaIndeksi] = kuvaVaihtoehdot.get(n);
                         suljeKuvanValintaIkkuna();
                         break;
                     }

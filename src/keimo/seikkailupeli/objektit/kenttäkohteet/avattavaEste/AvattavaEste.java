@@ -16,7 +16,6 @@ public abstract class AvattavaEste extends KenttäKohde {
         super(sijX, sijY, ominaisuusLista);
         super.este = true;
         if (ominaisuusLista != null) {
-            //this.lisäOminaisuudet = new ArrayList<>();
             for (String ominaisuus : ominaisuusLista) {
                 if (ominaisuus.startsWith("triggerit=")) {
                     String[] triggerit = ominaisuus.substring(10).split(";");
@@ -36,9 +35,6 @@ public abstract class AvattavaEste extends KenttäKohde {
             }
             päivitäLisäOminaisuudet();
         }
-        // else {
-        //     this.lisäOminaisuuksia = false;
-        // }
         
         super.asetaTiedot();
     }
@@ -84,10 +80,8 @@ public abstract class AvattavaEste extends KenttäKohde {
         super.asetaTiedot();
     }
 
-    private void päivitäLisäOminaisuudet() {
-        //super.päivitäLisäOminaisuudet(ominaisuusLista);
+    public void päivitäLisäOminaisuudet() {
         if (this.lisäOminaisuudet != null) {
-            //this.lisäOminaisuuksia = true;
             String triggeritString = "";
             for (Piste p : vaaditutTriggerit) {
                 triggeritString += "" + p.x + "_" + p.y + ";";

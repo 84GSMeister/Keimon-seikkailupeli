@@ -11,7 +11,7 @@ import org.joml.Vector4f;
 
 public class TavoitePopup {
     private static Teksti tavoiteTeksti = new Teksti("tavoite", Väri.black, 1200, 48);
-    private static Shader shader = new Shader("shader");
+    private static Shader shader = Assets.annaShader("hud_tavoite");
     private static Renderöitävä tavoiteKehysTekstuuri = Assets.annaTekstuuri("hud_tavoite_popup");
     
     public static String suoritettuTavoite = "";

@@ -9,8 +9,6 @@ import java.util.ArrayList;
 
 public class Baariovi extends Warp {
 
-    Juomalasi olutlasi = new Juomalasi(0, 0, null);
-
     public Baariovi(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);
         super.nimi = "Baariovi";
@@ -46,6 +44,6 @@ public class Baariovi extends Warp {
                 olutTakavarikoitiin = true;
             }
         }
-        if (olutTakavarikoitiin) Dialogit.avaaDialogi(olutlasi.annaDialogiTekstuuri(), "Yritit viedä olutlasin anniskelualueen ulkopuolelle, joten se takavarikoitiin.", "Huomautus: anniskelualue");
+        if (olutTakavarikoitiin) Dialogit.avaaDialogi(Assets.annaTekstuuri("juomalasi"), "Yritit viedä olutlasin anniskelualueen ulkopuolelle, joten se takavarikoitiin.", "Huomautus: anniskelualue");
     }
 }

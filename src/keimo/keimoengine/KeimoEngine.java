@@ -2,31 +2,10 @@ package keimo.keimoengine;
 
 import keimo.keimoengine.assets.EngineAssets;
 import keimo.keimoengine.assets.GUITekstuurit;
-import keimo.keimoengine.fontit.KeimoFontit;
-import keimo.keimoengine.fontit.Väri;
-import keimo.keimoengine.grafiikat.*;
 import keimo.keimoengine.ikkuna.*;
-import keimo.keimoengine.ruudut.LatausRuutu;
+import keimo.keimoengine.io.Input;
 import keimo.keimoengine.ruudut.VirheRuutu;
-import keimo.seikkailupeli.Peli;
-import keimo.seikkailupeli.Peli.Ruudut;
-import keimo.seikkailupeli.PeliKenttäMetodit;
 import keimo.seikkailupeli.PelinAsetukset;
-import keimo.seikkailupeli.Renderöinti;
-import keimo.seikkailupeli.assets.Assets;
-import keimo.seikkailupeli.assets.TavoiteLista;
-import keimo.seikkailupeli.assets.huone.HuoneLista;
-import keimo.seikkailupeli.gui.toimintoIkkunat.minipeliIkkunat.MinipeliIkkunaOverflow;
-import keimo.seikkailupeli.gui.toimintoIkkunat.minipeliIkkunat.MinipeliIkkunaPokeri;
-import keimo.seikkailupeli.gui.toimintoIkkunat.minipeliIkkunat.MinipeliIkkunaPong;
-import keimo.seikkailupeli.gui.toimintoIkkunat.minipeliIkkunat.MinipeliIkkunaTetris;
-import keimo.seikkailupeli.gui.toimintoIkkunat.minipeliIkkunat.minipeli3d.Maailma3D;
-import keimo.seikkailupeli.io.SyöteYhdistetty;
-import keimo.seikkailupeli.kenttä.*;
-import keimo.seikkailupeli.objektit.Pelaaja;
-import keimo.seikkailupeli.objektit.kenttäkohteet.KenttäKohde;
-import keimo.seikkailupeli.toiminnot.Dialogit;
-import keimo.seikkailupeli.äänet.Musat;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -38,30 +17,30 @@ import static org.lwjgl.glfw.GLFW.*;
 import org.lwjgl.opengl.GL;
 import static org.lwjgl.opengl.GL11.*;
 
-public class KeimoEngine extends Thread {
+public abstract class KeimoEngine extends Thread {
 
 	/**
-	 * KeimoEngine Alpha versio 1.1.1
+	 * KeimoEngine Alpha versio 1.1.4
 	 */
 
-    String ikkunaTeksti = "Keimon Seikkailupeli";
-    int ikkunanLeveys = 800;
-    int ikkunanKorkeus = 600;
+    private String ikkunaTeksti = "KeimoEngine";
+	private String ikkunanKuvakeenTiedostoPolku = "";
+    private int ikkunanLeveys = 800;
+    private int ikkunanKorkeus = 600;
 	boolean kokoNäyttö = false;
 	public static Ikkuna window;
-	public static boolean glKäynnistetty = false;
+	public boolean glKäynnistetty = false;
 	public static long glfwWindowHandle = 0;
-
-	public static Teksti kaatoTeksti;
+	protected Input syöte;
+	public static String kaatoTeksti;
 	public static double tavoitePäivitysAika = 1f/6e0f;
 	public static double tavoiteFrameAika = 60f;
 	public static int frames;
 	public static double keskivertoFrameAika = 0;
 	boolean pääsäikeenAlustusValmis = false;
-	boolean latausValmis = false;
-	boolean pääsäikeenVirhe = false;
-	
-	public static boolean siirryEditoriin = false;
+	protected boolean latausValmis = false;
+	public static boolean vaatiiUudelleenkäynnistyksen = false;
+	public static boolean pääsäikeenVirhe = false;
 
 	static DecimalFormat kaksiDesimaalia = new DecimalFormat("##.##");
 	static DecimalFormat neljäDesimaalia = new DecimalFormat("##.####");
@@ -104,14 +83,14 @@ public class KeimoEngine extends Thread {
 			@Override
 			public void run() {
 				window = new GLFW_Ikkuna(ikkunaTeksti, kokoNäyttö, ikkunanLeveys, ikkunanKorkeus);
-				final Image_parser ikkunanKuvake = Image_parser.load_image("tiedostot/kuvat/pelaaja_og.png");
+				final Image_parser ikkunanKuvake = Image_parser.load_image(ikkunanKuvakeenTiedostoPolku);
 				GLFWImage image = GLFWImage.malloc(); GLFWImage.Buffer imagebf = GLFWImage.malloc(1);
 				if (ikkunanKuvake.get_image() != null) {
 					image.set(ikkunanKuvake.get_width(), ikkunanKuvake.get_height(), ikkunanKuvake.get_image());
 					imagebf.put(0, image);
 					glfwSetWindowIcon(window.getWindow(), imagebf);
 				}
-				window.asetaSyöte(new SyöteYhdistetty(window.getWindow()));
+				
 				glfwMakeContextCurrent(0);
 				pääsäikeenAlustusValmis = true;
 
@@ -146,6 +125,14 @@ public class KeimoEngine extends Thread {
 					}
 				}
 				glfwWindowHandle = window.getWindow();
+				if (syöte != null) {
+					syöte.asetaIkkuna(glfwWindowHandle);
+					window.asetaSyöte(syöte);
+				}
+				else {
+					window.asetaSyöte(new Input() {public void tarkistaSyöte() {}});
+					DialogiIkkunat.viestiIkkuna("Ei syötettä", "Syötettä ei ole määritetty!", "ok", "warning", false);
+				}
 				glfwMakeContextCurrent(glfwWindowHandle);
 
 				// Tehdään kaikki pelin sisällön lataus renderöintisäikeessä.
@@ -155,55 +142,7 @@ public class KeimoEngine extends Thread {
 				EngineAssets.createModels();
 				GUITekstuurit.lataaTekstuurit();
 
-				renderöiLatausRuutu("Alustetaan pelimoottoria", 10);
-				glEnable(GL_BLEND);
-				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-				glEnable(GL_TEXTURE_2D);
-				glDepthMask(true);
-				glEnable(GL_DEPTH_TEST);
-				glDepthFunc(GL_LEQUAL);
-				glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-				Renderöinti.alusta(window);
-
-				renderöiLatausRuutu("Ladataan grafiikkaa", 20);
-				Assets.lataaTekstuurit();
-				Assets.lataa3DMallit();
-				KeimoFontit.rekisteröiFontit();
-
-				renderöiLatausRuutu("Ladataan shadereita", 25);
-				Assets.lataaShaderit();
-				
-				renderöiLatausRuutu("Ladataan ääniä", 30);
-				Assets.lataaÄänet();
-				Assets.lataaMusat();
-
-				renderöiLatausRuutu("Ladataan asetuksia", 35);
-				TavoiteLista.luoPääTavoiteLista();
-				TavoiteLista.luoTavoiteLista();
-				KenttäKohde.nollaaObjektiId();
-				Dialogit.luoTekstuurit();
-				HuoneLista.lataaPelitiedosto();
-
-				renderöiLatausRuutu("Mukautetaan kenttiä", 75);
-				if (Peli.annaHuoneKartta() != null) {
-					if (Peli.annaHuoneKartta().get(0) != null) {
-						Peli.muutaKentänKokoa(Peli.annaHuoneKartta().get(0).annaKoko());
-					}
-				}
-				Pelaaja.teleporttaaSpawniin();
-
-				renderöiLatausRuutu("Luodaan maailmaa", 80);
-				Maailma.createWorld();
-				Maailma3D.createWorld();
-
-				renderöiLatausRuutu("Ladataan", 90);
-				kaatoTeksti = new Teksti("null", Väri.white, 1, 1);
-				glClearColor(0.0f, 0.0f, 0.0f, 0.0f); // Aseta tyhjennysväri mustaksi
-
-				renderöiLatausRuutu("Käynnistetään peliä", 95);
-				Renderöinti.siirrySeuraavaanRuutuun("tarinaruutu", "alku");
-				latausValmis = true;
-				renderöiLatausRuutu("Valmis", 100);
+				renderöintiSäikeenLataus();
 
 				renderöintisäieLoop();
 			}
@@ -224,11 +163,10 @@ public class KeimoEngine extends Thread {
 				while (unprocessed >= tavoitePäivitysAika) {
 					if (unprocessed > 0.05) unprocessed = 0.05;
 					unprocessed -= tavoitePäivitysAika;
-					pääsäikeenVirhe = false;
 					// Pelilogiikan voisi laittaa omaan säikeeseen.
-					peliLogiikkaLoop(); 
+					if (!pääsäikeenVirhe) peliLogiikkaLoop(); 
 					// Tapahtumankäsittely pääsäikeessä, jotta muut säikeet (renderöinti) eivät jumitu ikkunaa siirrettäessä yms.
-					window.annaSyöte().tarkistaSyöte();
+					window.annaSyöte().tarkistaSyöteVakio();
 					window.update();
 				}
 				LockSupport.parkNanos(1_000_000);
@@ -240,7 +178,6 @@ public class KeimoEngine extends Thread {
 		}
 		glKäynnistetty = false;
 		glfwTerminate();
-		Musat.suljeMusa();
 		System.exit(0);
 	}
 
@@ -249,14 +186,6 @@ public class KeimoEngine extends Thread {
 		double startTime = Kello.annaAika(), passedTime, endTime, unprocessed = 0;
 		while (glKäynnistetty) {
 			try {
-				if (Peli.vaatiiUudelleenkäynnistyksen) {
-					Peli.nollaaPeli();
-					KeimoEngine.kaatoTeksti = new Teksti("", 0, 0);
-					Renderöinti.siirrySeuraavaanRuutuun("tarinaruutu", "alku");
-					Peli.vaatiiUudelleenkäynnistyksen = false;
-				}
-				//if (PelinAsetukset.tavoiteFPS == 0) tavoiteFrameAika = 0.001f;
-				//else tavoiteFrameAika = 1f/PelinAsetukset.tavoiteFPS;
 				tavoiteFrameAika = 1f/PelinAsetukset.pelinNopeus;
 				boolean canRender = false;
 				endTime = Kello.annaAika();
@@ -268,14 +197,10 @@ public class KeimoEngine extends Thread {
 					unprocessed -= tavoiteFrameAika;
 					canRender = true;
 					pelinPäivitysLoop(); // Pelin tilan päivityksen kautta kutsutaan useita GL-funktioita, joten helpointa pitää se renderöintisäikeessä.
-					if (window.hasResized()) {
-						Maailma.laskeNäköetäisyys(window);
-						Renderöinti.päivitäKameranNäköalue(window);
-						window.muutaKokoa(window.getWidth(), window.getHeight());
-					}
+					if (window.hasResized()) muutaIkkunanKokoa(window);
 				}
 				if (canRender) {
-					renderLoop();
+					renderöi();
 				}
 				else {
 					LockSupport.parkNanos(1_000_000);
@@ -289,12 +214,9 @@ public class KeimoEngine extends Thread {
 				}
 				keskivertoFrameAika /= avgFrameTimes.length;
 				frameTime = 0;
-
-				if (pääsäikeenVirhe) {
-					throw new Exception();
-				}
 			}
 			catch (Exception e) {
+				pääsäikeenVirhe = true;
 				StringWriter sw = new StringWriter();
 				PrintWriter pw = new PrintWriter(sw);
 				e.printStackTrace(pw);
@@ -306,105 +228,51 @@ public class KeimoEngine extends Thread {
 				viesti += "\n\nSovellus sulkeutuu.";
 				glDisable(GL_STENCIL_TEST);
 				glDisable(GL_DEPTH_TEST);
-				Renderöinti.siirrySeuraavaanRuutuun("virheruutu");
-				Peli.aktiivinenRuutu = Ruudut.VIRHERUUTU;
 				VirheRuutu.siirryVirheruutuun(viesti);
 			}
 		}
 		GL.destroy();
 	}
 
-	private void renderLoop() {
+	public void renderöi() {
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Tyhjennä framebuffer
-		Renderöinti.renderöiRuutu(window);
+		if (pääsäikeenVirhe) {
+			VirheRuutu.renderöi(EngineAssets.annaVakioShader(), window);
+		}
+		else renderLoop();
 		window.swapBuffers();
 		frames++;
-    }
-	
-	private void renderöiLatausRuutu(String latausTeksti, int latausProsentti) {
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		LatausRuutu.päivitäLatausTeksti(latausTeksti, latausProsentti);
-		LatausRuutu.renderöiLatausRuutu(window, latausProsentti);
-		window.swapBuffers();
 	}
 
-	public void pelinPäivitysLoop() {
-		if (Peli.peliKäynnissä) {
-			switch (Peli.aktiivinenRuutu) {
-				default -> {
-					Peli.pelaajanLiike();
-					Peli.pelinKulku();
-					Peli.valittuEsine = Pelaaja.esineet[Peli.esineValInt];
-					switch (Peli.syötteenTila) {
-						default -> {
-							
-						}
-						case TOIMINTO -> {
-							switch (Peli.toimintoIkkuna) {
-								case MINIPELI_3D -> {
-									Maailma3D.maailma3DLoop();
-								}
-								case MINIPELI_PONG -> {
-									MinipeliIkkunaPong.pelaa();
-								}
-								case MINIPELI_POKERI -> {
-									MinipeliIkkunaPokeri.pelaa();
-								}
-								case MINIPELI_TETRIS -> {
-									MinipeliIkkunaTetris.pelaa();
-								}
-								case MINIPELI_4 -> {
-									MinipeliIkkunaOverflow.pelaa();
-								}
-								default -> {}
-							}
-						}
-					}
-				}
-			}
-		}
-    }
-
-	public void peliLogiikkaLoop() {
-		if (Peli.peliKäynnissä) {
-			switch (Peli.aktiivinenRuutu) {
-				default -> {
-					switch (Peli.syötteenTila) {
-						default -> {
-							if (!Peli.pause && !Peli.pauseDialogi) {
-								if (Peli.annaObjektiKenttä() != null && Peli.annaMaastoKenttä() != null) {
-									PeliKenttäMetodit.suoritaPelikenttäMetoditJokaTick();
-									if (Kello.globaaliTickit() % 2 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka2Tick();
-									}
-									if (Kello.globaaliTickit() % 10 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka10Tick();
-									}
-									if (Kello.globaaliTickit() % 60 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka60Tick();
-									}
-									if (Kello.globaaliTickit() % 2000 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka2000Tick();
-									}
-									if (Kello.globaaliTickit() % 100 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka100Tick();
-									}
-									if (Kello.globaaliTickit() % 600 == 0) {
-										PeliKenttäMetodit.suoritaPelikenttäMetoditJoka600Tick();
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		if (!Peli.pause) {
-            Kello.tick();
-        }
+	public void asetaIkkunanKoko(int leveys, int korkeus) {
+		this.ikkunanLeveys = leveys;
+		this.ikkunanKorkeus = korkeus;
 	}
 
-	public static void suljePeliIkkuna() {
-		glfwSetWindowShouldClose(window.getWindow(), true);
+	public void asetaIkkunaTeksti(String otsikko) {
+		this.ikkunaTeksti = otsikko;
+	}
+
+	public void asetaIkkunanKuvake(String kuvanTiedostoPolku) {
+		this.ikkunanKuvakeenTiedostoPolku = kuvanTiedostoPolku;
+	}
+
+	public void asetaSyöte(Input syöte) {
+		this.syöte = syöte;
+	}
+
+	public abstract void renderLoop();
+
+	public abstract void pelinPäivitysLoop();
+
+	public abstract void peliLogiikkaLoop();
+
+	/**
+	 * Suorita kaikki pelin alussa tapahtuva lataus (mm. tekstuurit ja muu grafiikka) tässä funktiossa.
+	 */
+	public abstract void renderöintiSäikeenLataus();
+
+	public void muutaIkkunanKokoa(Ikkuna window) {
+		window.muutaKokoa(window.getWidth(), window.getHeight());
 	}
 }

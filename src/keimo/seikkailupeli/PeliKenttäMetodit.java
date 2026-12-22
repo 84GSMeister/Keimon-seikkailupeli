@@ -30,7 +30,6 @@ public class PeliKenttäMetodit {
 
     public static void suoritaPelikenttäMetoditJoka2000Tick() {
         tyhjennäAmmusLista();
-        luoAmmus();
     }
 
     public static void suoritaPelikenttäMetoditJoka600Tick() {
@@ -38,7 +37,6 @@ public class PeliKenttäMetodit {
     }
 
     public static void suoritaPelikenttäMetoditJoka100Tick() {
-        luoAmmus();
         //debugLuoEntity();
         tarkistaPeliMusa();
     }
@@ -155,7 +153,6 @@ public class PeliKenttäMetodit {
 
     static boolean liikutaVihollisia() {
         boolean vihollinenLiikutettiin = false;
-        //boolean pelaajanKohdallaVihollinen = false;
         synchronized(Peli.entityLista) {
             try {
                 if (Peli.entityLista != null) {
@@ -164,7 +161,6 @@ public class PeliKenttäMetodit {
                             Vihollinen vihollinen = (Vihollinen)npc;
                             vihollinen.vähennäHurtAikaa();
                             if (!vihollinen.onkoKukistettu()) {
-                                vihollinen.valitseKuvake();
                                 switch (vihollinen.liikeTapa) {
                                     case LOOP_NELIÖ_MYÖTÄPÄIVÄÄN:
                                         if (vihollinen.liikuVielä > 0) {
@@ -272,6 +268,12 @@ public class PeliKenttäMetodit {
                                     break;
                                     case SEURAA_REITTIÄ:
                                         ReitinhakuSimulaatio.simuloiReitinhaku(vihollinen);
+                                    break;
+                                    case ASEVIHU_LIIKE:
+                                        if (vihollinen instanceof Asevihu) {
+                                            Asevihu asevihu = (Asevihu)vihollinen;
+                                            AsevihuSimulaatio.simuloiAsevihu(asevihu);
+                                        }
                                     break;
                                     case BOSS_LIIKE:
                                         if (vihollinen instanceof Boss) {
@@ -394,11 +396,9 @@ public class PeliKenttäMetodit {
                     if (npc instanceof Vihollinen) {
                         Vihollinen vihollinen = (Vihollinen)npc;
                         if (!vihollinen.onkoKukistettu()) {
-                            vihollinen.valitseKuvake();
                             if (Pelaaja.hitbox.intersects(vihollinen.hitbox)) {
                                 pelaajanKohdallaVihollinen = true;
                                 Pelaaja.viimeisinOsunutVihollinen = vihollinen;
-                                //System.out.println("collision - pelaaja: " + Pelaaja.hitbox.getMinX() + " - " + Pelaaja.hitbox.getMaxX() + ", " + Pelaaja.hitbox.getMinY() + " - " + Pelaaja.hitbox.getMaxY()  + ", vihollinen: " + vihollinen.hitbox.getMinX() + " - " + vihollinen.hitbox.getMaxX() + ", " + vihollinen.hitbox.getMinY() + " - " + vihollinen.hitbox.getMaxY());
                                 if (Pelaaja.hyökkäysAika > 0) {
                                     if (vihollinen.tehoavatAseet.contains(Pelaaja.käytettyAse.annaNimi())) {
                                         if (vihollinen.annaHurtAika() <= 0) {

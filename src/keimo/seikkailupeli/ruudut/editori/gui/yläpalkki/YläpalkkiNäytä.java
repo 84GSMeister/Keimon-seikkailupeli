@@ -1,7 +1,5 @@
 package keimo.seikkailupeli.ruudut.editori.gui.yläpalkki;
 
-import keimo.keimoengine.fontit.Väri;
-import keimo.keimoengine.grafiikat.Teksti;
 import keimo.keimoengine.grafiikat.guikomponentit.LabelKomponentti;
 import keimo.keimoengine.grafiikat.guikomponentit.TooltipTeksti;
 import keimo.keimoengine.grafiikat.guikomponentit.ValintaLaatikko;
@@ -11,9 +9,6 @@ import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.ruudut.editori.EditoriRuutu;
 
 public class YläpalkkiNäytä {
-
-    private static Teksti otsikkoTeksti;
-    private static LabelKomponentti otsikko = new LabelKomponentti(0.5f, 0.05f, 0.25f, 0.95f, otsikkoTeksti);
 
     private static LabelKomponentti näytäMaastoLabel = new LabelKomponentti(0.025f, 0.03f, -0.25f, 0.86f, Assets.annaTekstuuri("editori_näytä_maasto"));
     private static ValintaLaatikko näytäMaastoNappi = new ValintaLaatikko(true, 0.025f, 0.03f, -0.2f, 0.86f, new TooltipTeksti("Näytä maasto", 500, 48));
@@ -28,10 +23,12 @@ public class YläpalkkiNäytä {
     private static ValintaLaatikko näytäOsoitinNappi = new ValintaLaatikko(true, 0.025f, 0.03f, -0.05f, 0.8f, new TooltipTeksti("Näytä osoittimen sijainti", 900, 48));
     private static LabelKomponentti näytäDebugLabel = new LabelKomponentti(0.025f, 0.03f, -0.1f, 0.74f, Assets.annaTekstuuri("editori_näytä_debug"));
     private static ValintaLaatikko näytäDebugNappi = new ValintaLaatikko(false, 0.025f, 0.03f, -0.05f, 0.74f, new TooltipTeksti("Näytä Debug-tiedot (F3)", 900, 48));
+
+    private static LabelKomponentti näytäTooltipitLabel = new LabelKomponentti(0.025f, 0.03f, 0.05f, 0.86f, Assets.annaTekstuuri("editori_näytä_tausta"));
+    private static ValintaLaatikko näytäTooltipitNappi = new ValintaLaatikko(true, 0.025f, 0.03f, 0.1f, 0.86f, new TooltipTeksti("Näytä tooltipit", 500, 48));
     
     protected static void alustaGrafiikat() {
-        otsikkoTeksti = new Teksti("Näytä", Väri.white, 400, 48);
-        otsikko.päivitäSisältö(otsikkoTeksti);
+
     }
 
     public static void tarkistaHover(int hiiriX, int hiiriY) {
@@ -41,6 +38,7 @@ public class YläpalkkiNäytä {
         näytäTaustaNappi.hiiriSisällä(hiiriX, hiiriY);
         näytäOsoitinNappi.hiiriSisällä(hiiriX, hiiriY);
         näytäDebugNappi.hiiriSisällä(hiiriX, hiiriY);
+        näytäTooltipitNappi.hiiriSisällä(hiiriX, hiiriY);
     }
 
     public static void tarkistaPainetutNapit(int hiiriX, int hiiriY) {
@@ -67,6 +65,9 @@ public class YläpalkkiNäytä {
         else if (näytäDebugNappi.hiiriSisällä(hiiriX, hiiriY)) {
             näytäDebug();
         }
+        else if (näytäTooltipitNappi.hiiriSisällä(hiiriX, hiiriY)) {
+            näytäTooltipit();
+        }
     }
 
     public static void näytäDebug() {
@@ -74,14 +75,17 @@ public class YläpalkkiNäytä {
         EditoriRuutu.debugTiedotNäkyvissä = näytäDebugNappi.valittu();
     }
 
+    public static void näytäTooltipit() {
+        näytäTooltipitNappi.valitse();
+        EditoriRuutu.tooltipitNäkyvissä = näytäTooltipitNappi.valittu();
+    }
+
     public static void renderöi(Shader shader, Ikkuna ikkuna) {
         renderöiNäytettävienOsienTiedot(shader, ikkuna);
-        renderöiTooltipTekstit(shader, ikkuna);
+        if (EditoriRuutu.tooltipitNäkyvissä) renderöiTooltipTekstit(shader, ikkuna);
     }
 
     private static void renderöiNäytettävienOsienTiedot(Shader shader, Ikkuna ikkuna) {
-        otsikko.renderöi(shader, ikkuna);
-
         näytäMaastoLabel.renderöi(shader, ikkuna);
         näytäMaastoNappi.renderöi(shader, ikkuna);
         näytäObjektitLabel.renderöi(shader, ikkuna);
@@ -95,6 +99,9 @@ public class YläpalkkiNäytä {
         näytäOsoitinNappi.renderöi(shader, ikkuna);
         näytäDebugLabel.renderöi(shader, ikkuna);
         näytäDebugNappi.renderöi(shader, ikkuna);
+
+        näytäTooltipitLabel.renderöi(shader, ikkuna);
+        näytäTooltipitNappi.renderöi(shader, ikkuna);
     }
 
     private static void renderöiTooltipTekstit(Shader shader, Ikkuna ikkuna) {
@@ -104,5 +111,6 @@ public class YläpalkkiNäytä {
         näytäTaustaNappi.renderöiTooltip(shader, ikkuna);
         näytäOsoitinNappi.renderöiTooltip(shader, ikkuna);
         näytäDebugNappi.renderöiTooltip(shader, ikkuna);
+        näytäTooltipitNappi.renderöiTooltip(shader, ikkuna);
     }
 }

@@ -6,8 +6,6 @@ import java.util.ArrayList;
 
 public abstract class Kiintopiste extends KenttäKohde {
 
-    ArrayList<String> käyvätEsineet = new ArrayList<String>();
-
     public Kiintopiste(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);
         super.asetaTiedot();

@@ -5,8 +5,10 @@ import keimo.keimoengine.grafiikat.Renderöitävä;
 import keimo.keimoengine.grafiikat.Teksti;
 import keimo.keimoengine.grafiikat.guikomponentit.Nappi;
 import keimo.keimoengine.grafiikat.guikomponentit.ObjektiListaNappi;
+import keimo.keimoengine.grafiikat.guikomponentit.TooltipTeksti;
 import keimo.keimoengine.grafiikat.guikomponentit.LabelKomponentti;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
+import keimo.keimoengine.ikkuna.DialogiIkkunat;
 import keimo.keimoengine.ikkuna.Ikkuna;
 import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.assets.Assets;
@@ -21,20 +23,23 @@ public class TarinaEditoriIkkuna {
     private static LabelKomponentti pohja = new LabelKomponentti(0.9f, 0.75f, 0, -0.15f, pohjaTekstuuri);
     private static Teksti otsikkoTeksti;
     private static LabelKomponentti otsikko = new LabelKomponentti(0.45f, 0.1f, 0, 0.4f, otsikkoTeksti);
-
+    
     private static Renderöitävä okTekstuuri = Assets.annaTekstuuri("editori_nappi_ok");
     private static Renderöitävä peruutaTekstuuri = Assets.annaTekstuuri("editori_nappi_peruuta");
     private static Renderöitävä nuoliTekstuuri = Assets.annaTekstuuri("editori_nappi_nuoli");
+    private static Renderöitävä uusiTarinaTekstuuri = Assets.annaTekstuuri("editori_tarina_uusi");
     private static Nappi okNappi = new Nappi(0.15f, 0.05f, -0.2f, -0.8f, okTekstuuri);
     private static Nappi peruutaNappi = new Nappi(0.15f, 0.05f, 0.2f, -0.8f, peruutaTekstuuri);
     private static Nappi nuoliYlösNappi = new Nappi(0.08f, 0.1f, 0.825f, 0.5f, nuoliTekstuuri);
     private static Nappi nuoliAlasNappi = new Nappi(0.08f, -0.1f, 0.825f, -0.8f, nuoliTekstuuri);
+    private static Nappi uusiTarinaNappi = new Nappi(0.08f, 0.1f, 0.625f, -0.8f, uusiTarinaTekstuuri, new TooltipTeksti("Lisää uusi"));
 
-    public static HashMap<String, TarinaPätkä> editorinTarinaKartta = new HashMap<>();
+    public static HashMap<Integer, TarinaPätkä> editorinTarinaKartta = new HashMap<>();
     private static Teksti dialogiOtsikkoTeksti;
     private static int scroll = 0;
     private static int maxScroll = 0;
     private static int rivejä = 14;
+    protected static boolean päivitäValikko = true;
 
     protected static HashMap<Integer, ObjektiListaNappi> tarinaValikko = new HashMap<>();
 
@@ -64,7 +69,7 @@ public class TarinaEditoriIkkuna {
             int uusiId = tp.annaId();
             int uusiPituus = tp.annaPituus();
             TarinaPätkä uusiTarinapätkä = new TarinaPätkä(uusiId, uusiNimi, uusiPituus, uusiKuvaLista, uusiTekstiLista);
-            editorinTarinaKartta.put(uusiNimi, uusiTarinapätkä);
+            editorinTarinaKartta.put(uusiId, uusiTarinapätkä);
         }
     }
 
@@ -74,7 +79,7 @@ public class TarinaEditoriIkkuna {
                 suljeDialogiEditori();
             }
             case PÄTKÄN_VALINTA -> {
-                TarinaPätkänValinta.suljeTarinaPätkänMuokkaus();
+                TarinanSivunMuokkaus.suljeTarinaPätkänMuokkaus();
             }
             case TEKSTIN_MUOKKAUS -> {
                 TekstinMuokkausIkkuna.suljeTekstinMuokkausIkkuna();
@@ -112,12 +117,13 @@ public class TarinaEditoriIkkuna {
                 nuoliAlasNappi.hiiriSisällä(hiiriX, hiiriY);
                 okNappi.hiiriSisällä(hiiriX, hiiriY);
                 peruutaNappi.hiiriSisällä(hiiriX, hiiriY);
+                uusiTarinaNappi.hiiriSisällä(hiiriX, hiiriY);
                 for (Nappi nappi : tarinaValikko.values()) {
                     nappi.hiiriSisällä(hiiriX, hiiriY);
                 }
             }
             case PÄTKÄN_VALINTA -> {
-                TarinaPätkänValinta.tarkistaHover(hiiriX, hiiriY);
+                TarinanSivunMuokkaus.tarkistaHover(hiiriX, hiiriY);
             }
             case TEKSTIN_MUOKKAUS -> {
                 TekstinMuokkausIkkuna.tarkistaHover(hiiriX, hiiriY);
@@ -143,18 +149,43 @@ public class TarinaEditoriIkkuna {
                 else if (nuoliAlasNappi.hiiriSisällä(hiiriX, hiiriY)) {
                     if (scroll < maxScroll) scroll++;
                 }
+                else if (uusiTarinaNappi.hiiriSisällä(hiiriX, hiiriY)) {
+                    String nimi = "tarina " + editorinTarinaKartta.size();
+                    nimi = DialogiIkkunat.syöteIkkuna("Uusi tarinapätkä", "Anna nimi uudelle tarinapätkälle.", nimi);
+                    boolean nimiUniikki = true;
+                    for (int i = 0; i < editorinTarinaKartta.size(); i++) {
+                        if (editorinTarinaKartta.get(i) != null) {
+                            if (editorinTarinaKartta.get(i).annaNimi().equals(nimi)) {
+                                nimiUniikki = false;
+                            }
+                        }
+                    }
+                    if (nimiUniikki) {
+                        if (nimi != null && nimi != "") {
+                            TarinaPätkä tp = new TarinaPätkä(
+                                                        editorinTarinaKartta.size(),
+                                                        nimi,
+                                                        1,
+                                                        new String[1],
+                                                        new String[]{"teksti 0"});
+                            editorinTarinaKartta.put(editorinTarinaKartta.size(), tp);
+                            päivitäValikko = true;
+                        }
+                        else DialogiIkkunat.viestiIkkuna("Nimi ei kelpaa.", "Tarinan nimi ei voi olla tyhjä tai null.", "ok", "error", false);
+                    }
+                    else DialogiIkkunat.viestiIkkuna("Nimi ei kelpaa.", "Tarinan nimen täytyy olla uniikki. \"" + nimi + "\" löytyy jo.", "ok", "error", false);
+                }
                 else {
                     for (ObjektiListaNappi n : tarinaValikko.values()) {
                         if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                            String tarinanNimi = n.annaNimi();
-                            TarinaPätkänValinta.avaaTarinaPätkänMuokkaus(tarinanNimi);
+                            TarinanSivunMuokkaus.avaaTarinaPätkänMuokkaus(n.annaId());
                             break;
                         }
                     }
                 }
             }
             case PÄTKÄN_VALINTA -> {
-                TarinaPätkänValinta.tarkistaNapit(hiiriX, hiiriY);
+                TarinanSivunMuokkaus.tarkistaNapit(hiiriX, hiiriY);
             }
             case TEKSTIN_MUOKKAUS -> {
                 TekstinMuokkausIkkuna.tarkistaNapit(hiiriX, hiiriY);
@@ -185,13 +216,15 @@ public class TarinaEditoriIkkuna {
         }
     }
 
-    public static void luoDialogiValikko() {
+    public static void luoTarinaValikko() {
+        tarinaValikko.clear();
         int tarinaIndeksi = 0;
         for (TarinaPätkä tp : editorinTarinaKartta.values()) {
             Teksti teksti = new Teksti(tarinaIndeksi + ". " + tp.annaNimi(), Väri.white, 1000, 48);
             tarinaValikko.put(tarinaIndeksi, new ObjektiListaNappi(tarinaIndeksi, tp.annaNimi(), 0.8f, 0.05f, 0, 0.1f*tarinaIndeksi, teksti));
             tarinaIndeksi++;
         }
+        päivitäValikko = false;
     }
 
     private static void alustaGrafiikat() {
@@ -199,7 +232,9 @@ public class TarinaEditoriIkkuna {
             dialogiOtsikkoTeksti = new Teksti("otsikko", Väri.white, 1000, 48);
             otsikkoTeksti = new Teksti("Tarinapätkät", Väri.white, 800, 48);
             otsikko.päivitäSisältö(otsikkoTeksti);
-            if (tarinaValikko.size() == 0) luoDialogiValikko();
+        }
+        if (tarinaValikko.size() == 0 || päivitäValikko) {
+            luoTarinaValikko();
         }
     }
 
@@ -222,20 +257,36 @@ public class TarinaEditoriIkkuna {
 
                 nuoliYlösNappi.renderöi(shader, window);
                 nuoliAlasNappi.renderöi(shader, window);
-
+                uusiTarinaNappi.renderöi(shader, window);
                 okNappi.renderöi(shader, window);
                 peruutaNappi.renderöi(shader, window);
+
+                uusiTarinaNappi.renderöiTooltip(shader, window);
             }
             case PÄTKÄN_VALINTA -> {
-                TarinaPätkänValinta.renderöi(shader, window);
+                TarinanSivunMuokkaus.renderöi(shader, window);
             }
             case TEKSTIN_MUOKKAUS -> {
-                TarinaPätkänValinta.renderöi(shader, window);
+                TarinanSivunMuokkaus.renderöi(shader, window);
                 TekstinMuokkausIkkuna.renderöi(shader, window);
             }
             case KUVAN_VALINTA -> {
-                TarinaPätkänValinta.renderöi(shader, window);
+                TarinanSivunMuokkaus.renderöi(shader, window);
                 KuvanValintaIkkuna.renderöi(shader, window);
+            }
+        }
+    }
+
+    protected static void korjaaDialogiIndeksit() {
+        for (TarinaPätkä tp : editorinTarinaKartta.values()) {
+            if (tp.annaId() > editorinTarinaKartta.size()-1) {
+                int uusiId = 0;
+                while (editorinTarinaKartta.containsKey(uusiId)) {
+                    uusiId++;
+                }
+                editorinTarinaKartta.remove(tp.annaId());
+                tp.päivitäId(uusiId);
+                editorinTarinaKartta.put(uusiId, tp);
             }
         }
     }

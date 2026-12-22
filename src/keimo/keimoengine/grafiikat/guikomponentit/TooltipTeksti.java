@@ -3,7 +3,6 @@ package keimo.keimoengine.grafiikat.guikomponentit;
 import keimo.keimoengine.assets.GUITekstuurit;
 import keimo.keimoengine.fontit.Väri;
 import keimo.keimoengine.grafiikat.Renderöitävä;
-import keimo.keimoengine.grafiikat.Teksti;
 import keimo.keimoengine.grafiikat.shaderit.Shader;
 import keimo.keimoengine.ikkuna.Ikkuna;
 
@@ -14,14 +13,10 @@ public class TooltipTeksti {
     protected float offsetX;
     protected float offsetY;
     private static Ikkuna window1;
-    private String teksti;
-    private int leveys;
-    private int korkeus;
-
+    protected String teksti;
     protected Renderöitävä tooltipValikkoTekstuuri = GUITekstuurit.annaTekstuuri("tooltip_pohja");
     protected LabelKomponentti tooltipPohjaLabel;
-    protected Teksti tooltipTeksti;
-    protected LabelKomponentti tooltipTekstiLabel;
+    protected TekstiKomponentti tooltipTekstiLabel;
 
     public TooltipTeksti(String teksti) {
         this.scaleX = 0.2f;
@@ -29,9 +24,7 @@ public class TooltipTeksti {
         this.offsetX = 0;
         this.offsetY = 0;
         this.teksti = teksti;
-        this.leveys = 600;
-        this.korkeus = 48;
-        tooltipTekstiLabel = new LabelKomponentti(0.2f, 0.1f, offsetX, offsetY, tooltipTeksti);
+        tooltipTekstiLabel = new TekstiKomponentti(0.2f, 0.1f, offsetX, offsetY);
         tooltipPohjaLabel = new LabelKomponentti(0.2f, 0.1f, offsetX, offsetY, tooltipValikkoTekstuuri);
     }
 
@@ -41,16 +34,15 @@ public class TooltipTeksti {
         this.offsetX = 0;
         this.offsetY = 0;
         this.teksti = teksti;
-        this.leveys = leveys;
-        this.korkeus = korkeus;
-        tooltipTekstiLabel = new LabelKomponentti(0.2f, 0.1f, offsetX, offsetY, tooltipTeksti);
+        tooltipTekstiLabel = new TekstiKomponentti(0.2f, 0.1f, offsetX, offsetY);
         tooltipPohjaLabel = new LabelKomponentti(0.2f, 0.1f, offsetX, offsetY, tooltipValikkoTekstuuri);
     }
 
     public void päivitäTeksti(String uusiTeksti) {
-        if (tooltipTeksti != null) {
-            tooltipTeksti.päivitäTeksti(uusiTeksti);
-            this.teksti = uusiTeksti;
+        if (teksti != null) {
+            if (!teksti.equals(uusiTeksti)) {
+                this.teksti = uusiTeksti;
+            }
         }
     }
 
@@ -70,11 +62,7 @@ public class TooltipTeksti {
     public void renderöi(Shader shader, Ikkuna window) {
         window1 = window;
         tooltipPohjaLabel.renderöi(shader, window);
-        if (tooltipTeksti == null) {
-            tooltipTeksti = new Teksti(teksti, Väri.white, leveys, korkeus);
-            tooltipTekstiLabel.päivitäSisältö(tooltipTeksti);
-        }
-        tooltipTeksti.päivitäTeksti(teksti);
-        tooltipTekstiLabel.renderöi(shader, window);
+        tooltipTekstiLabel.renderöiTeksti(teksti, window, teksti.length(), 1, Väri.valkoinen);
+        shader.bind();
     }
 }

@@ -36,7 +36,7 @@ public class DialogiEditoriRuutu {
     private static Liukusäädin scrollSäädin = new Liukusäädin(0.08f, 0.5f, 0.825f, -0.165f, true);
     private static Nappi uusiDialogiNappi = new Nappi(0.08f, 0.1f, 0.625f, -0.8f, uusiDialogiTekstuuri, new TooltipTeksti("Lisää uusi"));
 
-    public static HashMap<String, VuoropuheDialogiPätkä> editorinDialogiKartta = new HashMap<>();
+    public static HashMap<Integer, VuoropuheDialogiPätkä> editorinDialogiKartta = new HashMap<>();
     private static Teksti dialogiOtsikkoTeksti;
     private static int scroll = 0;
     private static int maxScroll = 0;
@@ -47,7 +47,8 @@ public class DialogiEditoriRuutu {
     public enum Tilat {
         VAKIO,
         PÄTKÄN_VALINTA,
-        PÄTKÄN_MUOKKAUS,
+        SIVUN_MUOKKAUS,
+        VALINNAN_MUOKKAUS,
         TEKSTIN_MUOKKAUS,
         KUVAN_VALINTA;
     }
@@ -79,7 +80,7 @@ public class DialogiEditoriRuutu {
             String[] uusiValinnanKohdeLista = vdp.annaValinnanVaihtoehtojenKohdeDialogit();
             String[] uusiValinnanTriggeriLista = vdp.annaTriggerit();
             VuoropuheDialogiPätkä uusiDialogipätkä = new VuoropuheDialogiPätkä(uusiId, uusiNimi, uusiPituus, uusiKuvaLista, uusiTekstiLista, uusiPuhujaLista, uusiValinta, uusiValinnanNimi, uusiValinnanOtsikko, uusiValinnanVaihtoehtoLista, uusiValinnanKohdeLista, uusiValinnanTriggeriLista);
-            editorinDialogiKartta.put(uusiNimi, uusiDialogipätkä);
+            editorinDialogiKartta.put(uusiId, uusiDialogipätkä);
         }
     }
 
@@ -91,8 +92,11 @@ public class DialogiEditoriRuutu {
             case PÄTKÄN_VALINTA -> {
                 DialogiPätkänMuokkaus.suljeDialogiPätkänMuokkaus();
             }
-            case PÄTKÄN_MUOKKAUS -> {
-                DialogiTekstinMuokkaus.suljeDialogiTekstinMuokkaus();
+            case SIVUN_MUOKKAUS -> {
+                DialogiSivunMuokkaus.suljeDialogiTekstinMuokkaus();
+            }
+            case VALINNAN_MUOKKAUS -> {
+                DialogiValinnanMuokkaus.suljeDialogiValinnanMuokkaus();
             }
             case TEKSTIN_MUOKKAUS -> {
                 TekstinMuokkausIkkuna.suljeTekstinMuokkausIkkuna();
@@ -140,8 +144,11 @@ public class DialogiEditoriRuutu {
                 case PÄTKÄN_VALINTA -> {
                     DialogiPätkänMuokkaus.tarkistaHover(hiiriX, hiiriY);
                 }
-                case PÄTKÄN_MUOKKAUS -> {
-                    DialogiTekstinMuokkaus.tarkistaHover(hiiriX, hiiriY);
+                case SIVUN_MUOKKAUS -> {
+                    DialogiSivunMuokkaus.tarkistaHover(hiiriX, hiiriY);
+                }
+                case VALINNAN_MUOKKAUS -> {
+                    DialogiValinnanMuokkaus.tarkistaHover(hiiriX, hiiriY);
                 }
                 case TEKSTIN_MUOKKAUS -> {
                     TekstinMuokkausIkkuna.tarkistaHover(hiiriX, hiiriY);
@@ -176,29 +183,40 @@ public class DialogiEditoriRuutu {
                 else if (uusiDialogiNappi.hiiriSisällä(hiiriX, hiiriY)) {
                     String nimi = "dialogi " + editorinDialogiKartta.size();
                     nimi = DialogiIkkunat.syöteIkkuna("Uusi dialogipätkä", "Anna nimi uudelle dialogipätkälle.", nimi);
-                    if (nimi != null && nimi != "") {
-                        VuoropuheDialogiPätkä vdp = new VuoropuheDialogiPätkä(
-                                                                        editorinDialogiKartta.size(),
-                                                                        nimi,
-                                                                        1,
-                                                                        new String[1],
-                                                                        new String[]{"teksti 0"},
-                                                                        new String[]{"puhuja 0"},
-                                                                        false,
-                                                                        null,
-                                                                        null,
-                                                                        null,
-                                                                        null,
-                                                                        null);
-                        editorinDialogiKartta.put(nimi, vdp);
-                        päivitäValikko = true;
+                    boolean nimiUniikki = true;
+                    for (int i = 0; i < editorinDialogiKartta.size(); i++) {
+                        if (editorinDialogiKartta.get(i) != null) {
+                            if (editorinDialogiKartta.get(i).annaTunniste().equals(nimi)) {
+                                nimiUniikki = false;
+                            }
+                        }
                     }
+                    if (nimiUniikki) {
+                        if (nimi != null && nimi != "") {
+                            VuoropuheDialogiPätkä vdp = new VuoropuheDialogiPätkä(
+                                                                            editorinDialogiKartta.size(),
+                                                                            nimi,
+                                                                            1,
+                                                                            new String[1],
+                                                                            new String[]{"teksti 0"},
+                                                                            new String[]{"puhuja 0"},
+                                                                            false,
+                                                                            null,
+                                                                            null,
+                                                                            null,
+                                                                            null,
+                                                                            null);
+                            editorinDialogiKartta.put(editorinDialogiKartta.size(), vdp);
+                            päivitäValikko = true;
+                        }
+                        else DialogiIkkunat.viestiIkkuna("Nimi ei kelpaa.", "Dialogin nimi ei voi olla tyhjä tai null.", "ok", "error", false);
+                    }
+                    else DialogiIkkunat.viestiIkkuna("Nimi ei kelpaa.", "Dialogin nimen täytyy olla uniikki. \"" + nimi + "\" löytyy jo.", "ok", "error", false);
                 }
                 else {
                     for (ObjektiListaNappi n : dialogiValikko.values()) {
                         if (n.hiiriSisällä(hiiriX, hiiriY)) {
-                            String dialoginNimi = n.annaNimi();
-                            DialogiPätkänMuokkaus.avaaDialogiPätkänMuokkaus(dialoginNimi);
+                            DialogiPätkänMuokkaus.avaaDialogiPätkänMuokkaus(n.annaId());
                             break;
                         }
                     }
@@ -207,8 +225,11 @@ public class DialogiEditoriRuutu {
             case PÄTKÄN_VALINTA -> {
                 DialogiPätkänMuokkaus.tarkistaNapit(hiiriX, hiiriY);
             }
-            case PÄTKÄN_MUOKKAUS -> {
-                DialogiTekstinMuokkaus.tarkistaNapit(hiiriX, hiiriY);
+            case SIVUN_MUOKKAUS -> {
+                DialogiSivunMuokkaus.tarkistaNapit(hiiriX, hiiriY);
+            }
+            case VALINNAN_MUOKKAUS -> {
+                DialogiValinnanMuokkaus.tarkistaNapit(hiiriX, hiiriY);
             }
             case TEKSTIN_MUOKKAUS -> {
                 TekstinMuokkausIkkuna.tarkistaNapit(hiiriX, hiiriY);
@@ -250,12 +271,10 @@ public class DialogiEditoriRuutu {
     }
 
     private static void luoDialogiValikko() {
-        int dialogiIndeksi = 0;
         dialogiValikko.clear();
         for (VuoropuheDialogiPätkä vdp : editorinDialogiKartta.values()) {
-            Teksti teksti = new Teksti(dialogiIndeksi + ". " + vdp.annaTunniste(), Väri.white, 1000, 48);
-            dialogiValikko.put(dialogiIndeksi, new ObjektiListaNappi(dialogiIndeksi, vdp.annaTunniste(), 0.75f, 0.05f, -0.1f, 0.1f*dialogiIndeksi, teksti));
-            dialogiIndeksi++;
+            Teksti teksti = new Teksti(vdp.annaId() + ". " + vdp.annaTunniste(), Väri.white, 1000, 48);
+            dialogiValikko.put(vdp.annaId(), new ObjektiListaNappi(vdp.annaId() , vdp.annaTunniste(), 0.75f, 0.05f, -0.1f, 0.1f*vdp.annaId(), teksti));
         }
         päivitäValikko = false;
     }
@@ -301,16 +320,33 @@ public class DialogiEditoriRuutu {
             case PÄTKÄN_VALINTA -> {
                 DialogiPätkänMuokkaus.renderöi(shader, window);
             }
-            case PÄTKÄN_MUOKKAUS -> {
-                DialogiTekstinMuokkaus.renderöi(shader, window);
+            case SIVUN_MUOKKAUS -> {
+                DialogiSivunMuokkaus.renderöi(shader, window);
+            }
+            case VALINNAN_MUOKKAUS -> {
+                DialogiValinnanMuokkaus.renderöi(shader, window);
             }
             case TEKSTIN_MUOKKAUS -> {
-                DialogiTekstinMuokkaus.renderöi(shader, window);
+                DialogiSivunMuokkaus.renderöi(shader, window);
                 TekstinMuokkausIkkuna.renderöi(shader, window);
             }
             case KUVAN_VALINTA -> {
-                DialogiTekstinMuokkaus.renderöi(shader, window);
+                DialogiSivunMuokkaus.renderöi(shader, window);
                 KuvanValintaIkkuna.renderöi(shader, window);
+            }
+        }
+    }
+
+    protected static void korjaaDialogiIndeksit() {
+        for (VuoropuheDialogiPätkä vdp : editorinDialogiKartta.values()) {
+            if (vdp.annaId() > editorinDialogiKartta.size()-1) {
+                int uusiId = 0;
+                while (editorinDialogiKartta.containsKey(uusiId)) {
+                    uusiId++;
+                }
+                editorinDialogiKartta.remove(vdp.annaId());
+                vdp.päivitäId(uusiId);
+                editorinDialogiKartta.put(uusiId, vdp);
             }
         }
     }

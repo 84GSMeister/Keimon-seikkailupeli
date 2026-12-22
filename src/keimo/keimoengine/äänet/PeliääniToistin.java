@@ -23,51 +23,56 @@ public class PeliääniToistin {
 
     public static void toistaPelimusa(float sampleRate, File ääniTiedosto, double volume, double pan, boolean loop, int loopKohta, boolean takaperin) {
         try {
-            float realSampleRate = sampleRate;
-            if (musaClip != null && !musaClip.isActive()) {
-                musaClip.close();
+            if (ääniTiedosto.getName().endsWith(".mid")) {
+                MidiToistin.toistaMidiMusa(ääniTiedosto, volume);
             }
-            if (sampleRate > 176_400) {
-                realSampleRate = 176_400;
-            }
+            else {
+                float realSampleRate = sampleRate;
+                if (musaClip != null && !musaClip.isActive()) {
+                    musaClip.close();
+                }
+                if (sampleRate > 176_400) {
+                    realSampleRate = 176_400;
+                }
 
-            AudioInputStream sourceStream = Dekoodaus.haeÄäniStream(ääniTiedosto, sampleRate, takaperin);
-            AudioInputStream resampledInputStream = muutaTaajuutta(sourceStream, realSampleRate);
+                AudioInputStream sourceStream = Dekoodaus.haeÄäniStream(ääniTiedosto, sampleRate, takaperin);
+                AudioInputStream resampledInputStream = muutaTaajuutta(sourceStream, realSampleRate);
 
-            if (musaClip == null) musaClip = AudioSystem.getClip();
-            else musaClip.close();
-            musaClip.open(resampledInputStream);
+                if (musaClip == null) musaClip = AudioSystem.getClip();
+                else musaClip.close();
+                musaClip.open(resampledInputStream);
 
-            if (loop) {
-                int loopStart = 0;
-                int loopEnd = musaClip.getFrameLength()-1;
-                if (takaperin) {
-                    if (sampleRate <= 176_400) {
-                        loopEnd = musaClip.getFrameLength()-1 - loopKohta;
+                if (loop) {
+                    int loopStart = 0;
+                    int loopEnd = musaClip.getFrameLength()-1;
+                    if (takaperin) {
+                        if (sampleRate <= 176_400) {
+                            loopEnd = musaClip.getFrameLength()-1 - loopKohta;
+                        }
+                        else {
+                            loopEnd = musaClip.getFrameLength()-1 - (int)(loopKohta * (176_400/sampleRate));
+                        }
                     }
                     else {
-                        loopEnd = musaClip.getFrameLength()-1 - (int)(loopKohta * (176_400/sampleRate));
+                        if (sampleRate <= 176_400) loopStart = loopKohta;
+                        else loopStart = (int)(loopKohta * (176_400/sampleRate));
                     }
+                    musaClip.setLoopPoints(loopStart, loopEnd);
+                    musaClip.loop(Clip.LOOP_CONTINUOUSLY);
                 }
-                else {
-                    if (sampleRate <= 176_400) loopStart = loopKohta;
-                    else loopStart = (int)(loopKohta * (176_400/sampleRate));
+                if (musaClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                    FloatControl gainControl = (FloatControl) musaClip.getControl(FloatControl.Type.MASTER_GAIN);
+                    float gain = 0;
+                    gain = (float)(Math.pow(volume, (1f/9f))*80 -80);
+                    gainControl.setValue(gain);
                 }
-                musaClip.setLoopPoints(loopStart, loopEnd);
-                musaClip.loop(Clip.LOOP_CONTINUOUSLY);
+                if (musaClip.isControlSupported(FloatControl.Type.PAN)) {
+                    FloatControl panControl = (FloatControl)musaClip.getControl(FloatControl.Type.PAN);
+                    float panFloat = (float)pan;
+                    panControl.setValue(panFloat);
+                }
+                musaClip.start();
             }
-            if (musaClip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                FloatControl gainControl = (FloatControl) musaClip.getControl(FloatControl.Type.MASTER_GAIN);
-                float gain = 0;
-                gain = (float)(Math.pow(volume, (1f/9f))*80 -80);
-                gainControl.setValue(gain);
-            }
-            if (musaClip.isControlSupported(FloatControl.Type.PAN)) {
-                FloatControl panControl = (FloatControl)musaClip.getControl(FloatControl.Type.PAN);
-                float panFloat = (float)pan;
-                panControl.setValue(panFloat);
-            }
-            musaClip.start();
         }
         catch (IllegalArgumentException e) {
             System.out.println("Ei-tuettu säätö");

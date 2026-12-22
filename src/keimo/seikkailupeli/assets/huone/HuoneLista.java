@@ -1,6 +1,5 @@
 package keimo.seikkailupeli.assets.huone;
 
-import keimo.keimoengine.KeimoEngine;
 import keimo.keimoengine.ikkuna.DialogiIkkunat;
 import keimo.keimoengine.ruudut.LatausRuutu;
 import keimo.seikkailupeli.Peli;
@@ -23,13 +22,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import static org.lwjgl.opengl.GL11.*;
-
 public class HuoneLista {
 
     public static HashMap<Integer, Huone> ladattuHuoneKartta = new HashMap<>();
-    public static HashMap<String, TarinaPätkä> ladattuTarinaKartta = new HashMap<>();
-    public static HashMap<String, VuoropuheDialogiPätkä> ladattuDialogiKartta = new HashMap<>();
+    public static HashMap<Integer, TarinaPätkä> ladattuTarinaKartta = new HashMap<>();
+    public static HashMap<Integer, VuoropuheDialogiPätkä> ladattuDialogiKartta = new HashMap<>();
     public static boolean huoneKarttaLadattu = false;
 
         public static void lataaPelitiedosto() {
@@ -240,19 +237,10 @@ public class HuoneLista {
 
     private static void lataaHuoneetJaDialogitKST() {
         try {
+            renderöiLatausRuutu("Ladataan kenttiä", 50);
             String tiedostoPolku = "tiedostot/pelitiedostot/default.kst";
-            KSTLoader.lataaAsetuksetKST(tiedostoPolku);
-
-            renderöiLatausRuutu("Ladataan kenttiä", 40);
-            ladattuHuoneKartta = KSTLoader.lataaKentätKST(tiedostoPolku);
-
-            renderöiLatausRuutu("Ladataan tarinaa", 50);
-            ladattuTarinaKartta = KSTLoader.lataaTarinatKST(tiedostoPolku);
-
-            renderöiLatausRuutu("Ladataan dialogeja", 60);
-            ladattuDialogiKartta = KSTLoader.lataaDialogitKST(tiedostoPolku);
-
-            Peli.peliTiedosto = new PeliTiedosto(ladattuHuoneKartta, ladattuTarinaKartta, ladattuDialogiKartta);
+            String tiedostonSisältö = KSTLoader.lataaKST(tiedostoPolku);
+            Peli.peliTiedosto = KSTLoader.lataaPelitiedosto(tiedostonSisältö);
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -264,10 +252,7 @@ public class HuoneLista {
     }
 
     private static void renderöiLatausRuutu(String latausTeksti, int latausProsentti) {
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		LatausRuutu.päivitäLatausTeksti(latausTeksti, latausProsentti);
-		LatausRuutu.renderöiLatausRuutu(KeimoEngine.window, latausProsentti);
-		KeimoEngine.window.swapBuffers();
+		LatausRuutu.päivitäLatauksenTila(latausTeksti, latausProsentti);
 	}
 
     public static void lataaFailsafe() {

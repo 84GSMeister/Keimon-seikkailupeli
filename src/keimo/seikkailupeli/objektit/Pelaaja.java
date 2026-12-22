@@ -2,12 +2,12 @@ package keimo.seikkailupeli.objektit;
 
 import keimo.keimoengine.collision.Neliö;
 import keimo.seikkailupeli.Peli;
+import keimo.seikkailupeli.gui.hud.OstosLista;
 import keimo.seikkailupeli.liikkuminen.*;
 import keimo.seikkailupeli.objektit.entityt.npc.Vihollinen;
 import keimo.seikkailupeli.objektit.kenttäkohteet.*;
 import keimo.seikkailupeli.objektit.kenttäkohteet.esine.*;
 import keimo.seikkailupeli.objektit.maastot.Maasto;
-import keimo.seikkailupeli.objektit.maastot.Tile;
 import keimo.seikkailupeli.toiminnot.Dialogit;
 import keimo.seikkailupeli.äänet.Äänet;
 
@@ -43,13 +43,13 @@ public class Pelaaja implements Suunnallinen {
     public static double ostostenHintaYhteensä;
     public static float känninVoimakkuusFloat;
     public static int känniKuolemattomuus;
-    private static Random r = new Random();
     public static boolean pelaajaLiikkuu = false;
     public static boolean noclip = false;
     public static boolean ohitaTavoitteet = false;
     public static boolean loputonRaha = false;
     public static boolean vapaaWarp = false;
     public static Suunta suunta;
+    private static Random random = new Random();
 
     /**
      * Valitse tila, jonka mukaan kuvake valitaan grafiikkasäikeessä sekä
@@ -181,6 +181,20 @@ public class Pelaaja implements Suunnallinen {
         return pelaajaSiirtyi;
     }
 
+    private static boolean siirry(Suunta suunta) {
+        switch (suunta) {
+            case VASEN: return siirry(new LiikkuminenVasemmalle());
+            case OIKEA: return siirry(new LiikkuminenOikealle());
+            case YLÖS: return siirry(new LiikkuminenYlös());
+            case ALAS: return siirry(new LiikkuminenAlas());
+            case YLÄVASEN: return siirry(new LiikkuminenYläVasemmalle());
+            case YLÄOIKEA: return siirry(new LiikkuminenYläOikealle());
+            case ALAVASEN: return siirry(new LiikkuminenAlaVasemmalle());
+            case ALAOIKEA: return siirry(new LiikkuminenAlaOikealle());
+            case null, default: return false;
+        }
+    }
+
     /**
      * Tarkista, voiko valittuun suuntaan liikkua
      * Jos voi, kutsu siirry() -metodia
@@ -188,356 +202,212 @@ public class Pelaaja implements Suunnallinen {
      * @param suunta liikkeen suunta
      * @return siirtyikö pelaaja (valitussa suunnassa ei este tai kentän reuna)
      */
-     public static boolean kokeileLiikkumista(Suunta suunta) {
+    public static boolean kokeileLiikkumista(Suunta suunta) {
         return kokeileLiikkumista(suunta, true);
-     }
+    }
 
-     public static boolean kokeileLiikkumista(Suunta suunta, boolean känniLiike) {
-        boolean pelaajaSiirtyi = false;
-        boolean pelaajaVoiLiikkuaVasen = true;
-        boolean pelaajaVoiLiikkuaOikea = true;
-        boolean pelaajaVoiLiikkuaYlös = true;
-        boolean pelaajaVoiLiikkuaAlas = true;
-        float harhaliikkeenTodennäköisyys = känninVoimakkuusFloat/5 - 0.3f;
-        int tarkistaVasen = (int)(hitbox.getMinX()-nopeus)/pelaajanKokoPx;
-        int tarkistaOikea = (int)(hitbox.getMaxX())/pelaajanKokoPx;
-        int tarkistaAlas = (int)(hitbox.getMaxY())/pelaajanKokoPx;
-        int tarkistaYlös = (int)(hitbox.getMinY()-nopeus)/pelaajanKokoPx;
-        Neliö uusiSijainti = new Neliö(64, 64);
+    /**
+     * Tarkista, voiko valittuun suuntaan liikkua
+     * Jos voi, kutsu siirry() -metodia
+     * Tätä metodia toistetaan niin kauan, kun jokin nuolinäppäin on pohjassa
+     * @param suunta liikkeen suunta (jokin 8 suunnasta)
+     * @param känniLiike lisää liikkeeseen satunnaista poikittaista hajontaa (simuloi kännissä liikkumista)
+     * @return siirtyikö pelaaja (valitussa suunnassa ei este tai kentän reuna)
+     */
+    public static boolean kokeileLiikkumista(Suunta suunta, boolean känniLiike) {
         try {
-            switch (suunta) {
-                case VASEN -> {
-                    uusiSijainti.setLocation((int)(hitbox.getMinX()-nopeus), (int)Pelaaja.hitbox.getY());
-                }
-                case OIKEA -> {
-                    uusiSijainti.setLocation((int)(hitbox.getCenterX()), (int)Pelaaja.hitbox.getY());
-                }
-                case ALAS -> {
-                    uusiSijainti.setLocation((int)Pelaaja.hitbox.getX(), (int)(hitbox.getCenterY()));
-                }
-                case YLÖS -> {
-                    uusiSijainti.setLocation((int)Pelaaja.hitbox.getX(), (int)(hitbox.getMinY()-nopeus));
-                }
-                case YLÄVASEN -> {
-                    uusiSijainti.setLocation((int)(hitbox.getMinX()-nopeus), (int)(hitbox.getMinY()-nopeus));
-                }
-                case YLÄOIKEA -> {
-                    uusiSijainti.setLocation((int)(hitbox.getCenterX()), (int)(hitbox.getMinY()-nopeus));
-                }
-                case ALAVASEN -> {
-                    uusiSijainti.setLocation((int)(hitbox.getMinX()-nopeus), (int)(hitbox.getCenterY()));
-                }
-                case ALAOIKEA -> {
-                    uusiSijainti.setLocation((int)(hitbox.getCenterX()), (int)(hitbox.getCenterY()));
-                }
-            }
-            if (
-                tarkistaVasen >= 0 &&
-                tarkistaOikea < Peli.annaMaastoKenttä().length &&
-                tarkistaYlös >= 0 &&
-                tarkistaAlas < Peli.annaMaastoKenttä().length
-            ) {
-                if (Peli.annaMaastoKenttä()[tarkistaVasen][sijY] != null) {
-                    if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaVasen][sijY].hitbox) && Peli.annaMaastoKenttä()[tarkistaVasen][sijY].estääköLiikkumisen(suunta)) {
-                        pelaajaVoiLiikkuaVasen = false;
-                    }
-                }
-                if (Peli.annaMaastoKenttä()[tarkistaOikea][sijY] != null) {
-                    if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaOikea][sijY].hitbox) && Peli.annaMaastoKenttä()[tarkistaOikea][sijY].estääköLiikkumisen(suunta)) {
-                        pelaajaVoiLiikkuaOikea = false;
-                    }
-                }
-                // if (Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaAlas] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaAlas].hitbox) && Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaAlas].estääköLiikkumisen(suunta)) {
-                //         pelaajaVoiLiikkuaVasen = false;
-                //         pelaajaVoiLiikkuaAlas = false;
-                //     }
-                // }
-                // if (Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaAlas] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaAlas].hitbox) && Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaAlas].estääköLiikkumisen(suunta)) {
-                //         pelaajaVoiLiikkuaOikea = false;
-                //         pelaajaVoiLiikkuaAlas = false;
-                //     }
-                // }
-                // if (Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaYlös] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaYlös].hitbox) && Peli.annaMaastoKenttä()[tarkistaVasen][tarkistaYlös].estääköLiikkumisen(suunta)) {
-                //         pelaajaVoiLiikkuaVasen = false;
-                //         pelaajaVoiLiikkuaYlös = false;
-                //     }
-                // }
-                // if (Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaYlös] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaYlös].hitbox) && Peli.annaMaastoKenttä()[tarkistaOikea][tarkistaYlös].estääköLiikkumisen(suunta)) {
-                //         pelaajaVoiLiikkuaOikea = false;
-                //         pelaajaVoiLiikkuaYlös = false;
-                //     }
-                // }
-                if (Peli.annaMaastoKenttä()[sijX][tarkistaAlas] != null) {
-                    if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[sijX][tarkistaAlas].hitbox) && Peli.annaMaastoKenttä()[sijX][tarkistaAlas].estääköLiikkumisen(suunta)) {
-                        pelaajaVoiLiikkuaAlas = false;
-                    }
-                }
-                if (Peli.annaMaastoKenttä()[sijX][tarkistaYlös] != null) {
-                    if (uusiSijainti.intersects(Peli.annaMaastoKenttä()[sijX][tarkistaYlös].hitbox) && Peli.annaMaastoKenttä()[sijX][tarkistaYlös].estääköLiikkumisen(suunta)) {
-                        pelaajaVoiLiikkuaYlös = false;
-                    }
-                }
-                for (Maasto[] mm : Peli.annaMaastoKenttä()) {
-                    for (Maasto m : mm) {
-                        if (m instanceof Tile) {
-                            Tile t = (Tile)m;
-                            if (t.annaLeveys() > 1 && t.annaKorkeus() > 1) {
-                                if (uusiSijainti.intersects(m.hitbox)) {
-                                    if (uusiSijainti.getCenterX() > m.hitbox.getCenterX()) {
-                                        pelaajaVoiLiikkuaVasen = false;
-                                    }
-                                    else if (uusiSijainti.getCenterX() < m.hitbox.getCenterX()) {
-                                        pelaajaVoiLiikkuaOikea = false;
-                                    }
-                                    if (uusiSijainti.getCenterY() > m.hitbox.getCenterY()) {
-                                        pelaajaVoiLiikkuaYlös = false;
-                                    }
-                                    else if (uusiSijainti.getCenterY() < m.hitbox.getCenterY()) {
-                                        pelaajaVoiLiikkuaAlas = false;
+            if (noclip) return siirry(suunta);
+            else {
+                switch (keimonState) {
+                    case JUOKSU -> {
+                        Neliö vasenTarkistus = new Neliö(56, 56);
+                        Neliö oikeaTarkistus = new Neliö(56, 56);
+                        Neliö yläTarkistus = new Neliö(56, 56);
+                        Neliö alaTarkistus = new Neliö(56, 56);
+                        vasenTarkistus.setLocation(hitbox.x -nopeus, hitbox.y);
+                        oikeaTarkistus.setLocation(hitbox.x +nopeus, hitbox.y);
+                        yläTarkistus.setLocation(hitbox.x, hitbox.y -nopeus);
+                        alaTarkistus.setLocation(hitbox.x, hitbox.y +nopeus);
+                        int tarkistusEtäisyys = 2;
+                        boolean voiLiikkuaVasen = true;
+                        boolean voiLiikkuaOikea = true;
+                        boolean voiLiikkuaYlös = true;
+                        boolean voiLiikkuaAlas = true;
+                        float harhaliikkeenTodennäköisyys = känninVoimakkuusFloat/6 - 0.3f;
+                        for (int x = -tarkistusEtäisyys; x <= tarkistusEtäisyys; x++) {
+                            for (int y = -tarkistusEtäisyys; y <= tarkistusEtäisyys; y++) {
+                                if (sijX+x >= 0 && sijX+x < Peli.annaMaastoKenttä().length && sijY+y >= 0 && sijY+y < Peli.annaMaastoKenttä().length) {
+                                    if (Peli.annaMaastoKenttä()[sijX+x][sijY+y] != null) {
+                                        Maasto m = Peli.annaMaastoKenttä()[sijX+x][sijY+y];
+                                        if (m.estääköLiikkumisen(suunta)) {
+                                            if (Peli.annaMaastoKenttä()[sijX][sijY] != null) {
+                                                Neliö tileHitbox = Peli.annaMaastoKenttä()[sijX][sijY].annaHitbox();
+                                                if (vasenTarkistus.intersects(m.hitbox)) {
+                                                    if (suunta == Suunta.VASEN || suunta == Suunta.YLÄVASEN || suunta == Suunta.ALAVASEN || harhaliikkeenTodennäköisyys > 0) {
+                                                        while (hitbox.getCenterX() > tileHitbox.getCenterX()) hitbox.x--;
+                                                        voiLiikkuaVasen = false;
+                                                    }
+                                                }
+                                                if (oikeaTarkistus.intersects(m.hitbox)) {
+                                                    if (suunta == Suunta.OIKEA || suunta == Suunta.YLÄOIKEA || suunta == Suunta.ALAOIKEA || harhaliikkeenTodennäköisyys > 0) {
+                                                        while (hitbox.getCenterX() < tileHitbox.getCenterX()) hitbox.x++;
+                                                        voiLiikkuaOikea = false;
+                                                    }
+                                                }
+                                                if (yläTarkistus.intersects(m.hitbox)) {
+                                                    if (suunta == Suunta.YLÖS || suunta == Suunta.YLÄVASEN || suunta == Suunta.YLÄOIKEA || harhaliikkeenTodennäköisyys > 0) {
+                                                        while (hitbox.getCenterY() > tileHitbox.getCenterY()) hitbox.y--;
+                                                        voiLiikkuaYlös = false;
+                                                    }
+                                                }
+                                                if (alaTarkistus.intersects(m.hitbox)) {
+                                                    if (suunta == Suunta.ALAS || suunta == Suunta.ALAVASEN || suunta == Suunta.ALAOIKEA || harhaliikkeenTodennäköisyys > 0) {
+                                                        while (hitbox.getCenterY() < tileHitbox.getCenterY()) hitbox.y++;
+                                                        voiLiikkuaAlas = false;
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                }
-            }
-            if (
-                tarkistaVasen >= 0 &&
-                tarkistaOikea < Peli.annaObjektiKenttä().length &&
-                tarkistaYlös >= 0 &&
-                tarkistaAlas < Peli.annaObjektiKenttä().length
-            ) {
-                if (Peli.annaObjektiKenttä()[tarkistaVasen][sijY] != null) {
-                    if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaVasen][sijY].hitbox) && Peli.annaObjektiKenttä()[tarkistaVasen][sijY].onkoEste()) {
-                        pelaajaVoiLiikkuaVasen = false;
-                    }
-                }
-                if (Peli.annaObjektiKenttä()[tarkistaOikea][sijY] != null) {
-                    if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaOikea][sijY].hitbox) && Peli.annaObjektiKenttä()[tarkistaOikea][sijY].onkoEste()) {
-                        pelaajaVoiLiikkuaOikea = false;
-                    }
-                }
-                // if (Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaAlas] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaAlas].hitbox) && Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaAlas].onkoEste()) {
-                //         pelaajaVoiLiikkuaVasen = false;
-                //         pelaajaVoiLiikkuaAlas = false;
-                //     }
-                // }
-                // if (Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaAlas] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaAlas].hitbox) && Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaAlas].onkoEste()) {
-                //         pelaajaVoiLiikkuaOikea = false;
-                //         pelaajaVoiLiikkuaAlas = false;
-                //     }
-                // }
-                // if (Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaYlös] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaYlös].hitbox) && Peli.annaObjektiKenttä()[tarkistaVasen][tarkistaYlös].onkoEste()) {
-                //         pelaajaVoiLiikkuaVasen = false;
-                //         pelaajaVoiLiikkuaYlös = false;
-                //     }
-                // }
-                // if (Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaYlös] != null) {
-                //     if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaYlös].hitbox) && Peli.annaObjektiKenttä()[tarkistaOikea][tarkistaYlös].onkoEste()) {
-                //         pelaajaVoiLiikkuaOikea = false;
-                //         pelaajaVoiLiikkuaYlös = false;
-                //     }
-                // }
-                if (Peli.annaObjektiKenttä()[sijX][tarkistaAlas] != null) {
-                    if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[sijX][tarkistaAlas].hitbox) && Peli.annaObjektiKenttä()[sijX][tarkistaAlas].onkoEste()) {
-                        pelaajaVoiLiikkuaAlas = false;
-                    }
-                }
-                if (Peli.annaObjektiKenttä()[sijX][tarkistaYlös] != null) {
-                    if (uusiSijainti.intersects(Peli.annaObjektiKenttä()[sijX][tarkistaYlös].hitbox) && Peli.annaObjektiKenttä()[sijX][tarkistaYlös].onkoEste()) {
-                        pelaajaVoiLiikkuaYlös = false;
-                    }
-                }
-            }
-            else {
-                pelaajaVoiLiikkuaVasen = false;
-                if (tarkistaVasen >= 0) {
-                    if (Peli.annaMaastoKenttä()[tarkistaVasen][sijY] != null) {
-                        if (!Peli.annaMaastoKenttä()[tarkistaVasen][sijY].estääköLiikkumisen(suunta)) {
-                            pelaajaVoiLiikkuaVasen = true;
+                        for (int x = -tarkistusEtäisyys; x <= tarkistusEtäisyys; x++) {
+                            for (int y = -tarkistusEtäisyys; y <= tarkistusEtäisyys; y++) {
+                                if (sijX+x >= 0 && sijX+x < Peli.annaObjektiKenttä().length && sijY+y >= 0 && sijY+y < Peli.annaObjektiKenttä().length) {
+                                    if (Peli.annaObjektiKenttä()[sijX+x][sijY+y] != null) {
+                                        KenttäKohde k = Peli.annaObjektiKenttä()[sijX+x][sijY+y];
+                                        if (k.onkoEste()) {
+                                            if (vasenTarkistus.intersects(k.hitbox)) {
+                                                if (suunta == Suunta.VASEN || suunta == Suunta.YLÄVASEN || suunta == Suunta.ALAVASEN) {
+                                                    voiLiikkuaVasen = false;
+                                                }
+                                            }
+                                            if (oikeaTarkistus.intersects(k.hitbox)) {
+                                                if (suunta == Suunta.OIKEA || suunta == Suunta.YLÄOIKEA || suunta == Suunta.ALAOIKEA) {
+                                                    voiLiikkuaOikea = false;
+                                                }
+                                            }
+                                            if (yläTarkistus.intersects(k.hitbox)) {
+                                                if (suunta == Suunta.YLÖS || suunta == Suunta.YLÄVASEN || suunta == Suunta.YLÄOIKEA) {
+                                                    voiLiikkuaYlös = false;
+                                                }
+                                            }
+                                            if (alaTarkistus.intersects(k.hitbox)) {
+                                                if (suunta == Suunta.ALAS || suunta == Suunta.ALAVASEN || suunta == Suunta.ALAOIKEA) {
+                                                    voiLiikkuaAlas = false;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        switch (suunta) {
+                            case YLÄVASEN -> {
+                                if (voiLiikkuaVasen && voiLiikkuaYlös) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else if (voiLiikkuaVasen) return siirry(Suunta.VASEN);
+                                else if (voiLiikkuaYlös) return siirry(Suunta.YLÖS);
+                                else return false;
+                            }
+                            case YLÄOIKEA -> {
+                                if (voiLiikkuaOikea && voiLiikkuaYlös) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else if (voiLiikkuaOikea) return siirry(Suunta.OIKEA);
+                                else if (voiLiikkuaYlös) return siirry(Suunta.YLÖS);
+                                else return false;
+                            }
+                            case ALAVASEN -> {
+                                if (voiLiikkuaVasen && voiLiikkuaAlas) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else if (voiLiikkuaVasen) return siirry(Suunta.VASEN);
+                                else if (voiLiikkuaAlas) return siirry(Suunta.ALAS);
+                                else return false;
+                            }
+                            case ALAOIKEA -> {
+                                if (voiLiikkuaOikea && voiLiikkuaAlas) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else if (voiLiikkuaOikea) return siirry(Suunta.OIKEA);
+                                else if (voiLiikkuaAlas) return siirry(Suunta.ALAS);
+                                else return false;
+                            }
+                            case VASEN -> {
+                                if (voiLiikkuaVasen) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else return false;
+                            }
+                            case OIKEA -> {
+                                if (voiLiikkuaOikea) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.YLÖS);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.ALAS);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else return false;
+                            }
+                            case YLÖS -> {
+                                if (voiLiikkuaYlös) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.VASEN);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.OIKEA);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else return false;
+                            }
+                            case ALAS -> {
+                                if (voiLiikkuaAlas) {
+                                    if (känniLiike && harhaliikkeenTodennäköisyys > Math.random()) {
+                                        if (random.nextBoolean() && voiLiikkuaYlös) siirry(Suunta.VASEN);
+                                        else if (voiLiikkuaAlas) siirry(Suunta.OIKEA);
+                                    }
+                                    return siirry(suunta);
+                                }
+                                else return false;
+                            }
+                            case null, default -> {
+                                return false;
+                            }
                         }
                     }
-                }
-                pelaajaVoiLiikkuaOikea = false;
-                if (tarkistaOikea < Peli.annaMaastoKenttä().length) {
-                    if (Peli.annaMaastoKenttä()[tarkistaOikea][sijY] != null) {
-                        if (!Peli.annaMaastoKenttä()[tarkistaOikea][sijY].estääköLiikkumisen(suunta)) {
-                            pelaajaVoiLiikkuaOikea = true;
-                        }
-                    }
-                }
-                pelaajaVoiLiikkuaAlas = false;
-                if (tarkistaAlas < Peli.annaMaastoKenttä().length) {
-                    if (Peli.annaMaastoKenttä()[sijX][tarkistaAlas] != null) {
-                        if (!Peli.annaMaastoKenttä()[sijX][tarkistaAlas].estääköLiikkumisen(suunta)) {
-                            pelaajaVoiLiikkuaAlas = true;
-                        }
-                    }
-                }
-                pelaajaVoiLiikkuaYlös = false;
-                if (tarkistaYlös >= 0) {
-                    if (Peli.annaMaastoKenttä()[sijX][tarkistaYlös] != null) {
-                        if (!Peli.annaMaastoKenttä()[sijX][tarkistaYlös].estääköLiikkumisen(suunta)) {
-                            pelaajaVoiLiikkuaYlös = true;
-                        }
-                    }
-                }
-            }
-            if (Pelaaja.noclip) {
-                pelaajaVoiLiikkuaVasen = true;
-                pelaajaVoiLiikkuaOikea = true;
-                pelaajaVoiLiikkuaYlös = true;
-                pelaajaVoiLiikkuaAlas = true;
-            }
-
-            switch (suunta) {
-                case YLÄVASEN -> {
-                    if (pelaajaVoiLiikkuaVasen && pelaajaVoiLiikkuaYlös) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenYläVasemmalle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaVasen) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenVasemmalle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaYlös) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenYlös());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
-                    }
-                }
-                case YLÄOIKEA -> {
-                    if (pelaajaVoiLiikkuaOikea && pelaajaVoiLiikkuaYlös) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenYläOikealle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaOikea) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenOikealle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaYlös) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenYlös());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
-                    }
-                }
-                case ALAVASEN -> {
-                    if (pelaajaVoiLiikkuaVasen && pelaajaVoiLiikkuaAlas) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenAlaVasemmalle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaVasen) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenVasemmalle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaAlas) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenAlas());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
-                    }
-                }
-                case ALAOIKEA -> {
-                    if (pelaajaVoiLiikkuaOikea && pelaajaVoiLiikkuaAlas) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenAlaOikealle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaOikea) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenOikealle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                    else if (pelaajaVoiLiikkuaAlas) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenAlas());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
-                    }
-                }
-                case VASEN -> {
-                    if (pelaajaVoiLiikkuaVasen) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenVasemmalle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                }
-                case OIKEA -> {
-                    if (pelaajaVoiLiikkuaOikea) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenOikealle());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.YLÖS, false);
-                            else kokeileLiikkumista(Suunta.ALAS, false);
-                        }
-                    }
-                }
-                case YLÖS -> {
-                    if (pelaajaVoiLiikkuaYlös) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenYlös());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
-                    }
-                }
-                case ALAS -> {
-                    if (pelaajaVoiLiikkuaAlas) {
-                        pelaajaSiirtyi = siirry(new LiikkuminenAlas());
-                        if (harhaliikkeenTodennäköisyys > Math.random() && känniLiike) {
-                            if (r.nextBoolean()) kokeileLiikkumista(Suunta.VASEN, false);
-                            else kokeileLiikkumista(Suunta.OIKEA, false);
-                        }
+                    case null, default -> {
+                        return false;
                     }
                 }
             }
         }
-        catch (NullPointerException npe) {
-            System.out.println("Ongelma liikkeessä! Viimeisin pelaajan liike perutaan.");
-            npe.printStackTrace();
+        catch (Exception e) {
+            System.out.println("Pelaajan liike epäonnistui!");
+            e.printStackTrace();
+            return false;
         }
-        catch (ArrayIndexOutOfBoundsException aioobe) {
-            System.out.println("Ongelma liikkeessä! Viimeisin pelaajan liike perutaan (kentän ulkopuolella).");
-            aioobe.printStackTrace();
-        }
-        pelaajaLiikkuu = pelaajaSiirtyi;
-        return pelaajaSiirtyi;
     }
 
     public static void annaEsine(Esine e) {
@@ -759,6 +629,7 @@ public class Pelaaja implements Suunnallinen {
                 Pelaaja.ostostenHintaYhteensä += ostettavaEsine.annaHinta();
             }
             nopeus = Math.round((8 - Pelaaja.ostosKori.size()) * pelaajanKokoPx / 64f);
+            OstosLista.keräysAnimaatio(tyhjätPaikat - ostosKori.size(), e.annaTekstuuri());
             return "Ostoskoriin lisättiin " + e.annaNimi() + " (+ " + e.annaHinta() + "€)";
         }
         else {

@@ -1,6 +1,23 @@
 # Keimon Seikkailupeli
 
-## Uusin versio (6.8.2026): 1.2.4 Alfa
+## Uusin versio (22.12.2026): 1.2.5 Alfa
+
+### Versio 1.2.5 Alfa
+ - Uusia shadereita.
+ - Lisätty kuolinanimaatiot vihollisille.
+ - Lisätty esineen keräysanimaatio.
+ - Uusi 3D-malli tölkille.
+ - Parannettu tarinaeditoria ja dialogieditoria.
+ - Lisätty objekteille muokkausvaihtoehtoja editoriin.
+ - Tekstin renderöintiä tehostettu huomattavasti.
+ - Korjattu vihollisten spritejen kääntyminen ylös ja alas liikkuessa.
+ - Korjattu häivytysefektin puuttuminen väri-shader-efekteistä.
+ - Korjattu maailman pysyminen pimeänä puuttuvan tarinaruudun jälkeen.
+ - Korjattu pyörivien 2D-objektien leikkauksen näkyminen väärin (2D-objektien syvyystestaus).
+ - Korjattu vihollisten elämäpalkin renderöityminen väärin vihollisilla, joiden hp on yli 2.
+ - Poistettu elämäpalkin näkyminen kuolleilla vihollisilla.
+ - Korjattu bugi, jossa äänen toistaminen takaperin yli 176 400 Hz:n taajuudella ei toimi.
+ - Optimoitu KST-tiedoston latausaikaa.
 
 ### Versio 1.2.4 Alfa: Keimon nimipäiväpäivitys
  - Lisätty uusia taustoja.

@@ -15,19 +15,24 @@ public class ErikoisTileMuutokset {
 
     public static Renderöitävä annaSpesiaaliTekstuuri(Renderöitävä tekstuuri, String alkuperäinen, int sijX, int sijy) {
         // Erittäin hardkoodattua settiä
-        switch (alkuperäinen) {
-            case "kassa_vihkokiinni_e.png":
-                if (Peli.huone.annaNimi().startsWith("Kauppa") &&
-                    Peli.syötteenTila == SyötteenTila.DIALOGI &&
-                    (sijX == Pelaaja.sijX + 1 || sijX == Pelaaja.sijX - 1) &&
-                    (Peli.annaObjektiKenttä()[Pelaaja.sijX][Pelaaja.sijY] instanceof KauppaRuutu) &&
-                    Dialogit.dialogiNimi.annaTeksti().equals("ASS-Market kassa")
-                ) return kassaVihkoauki;
-                else return kassaVihkokiinni;
-            case null:
-                return virheTekstuuri;
-            default:
-                return tekstuuri;
+        try {
+            switch (alkuperäinen) {
+                case "kassa_vihkokiinni_e.png":
+                    if (Peli.huone.annaNimi().startsWith("Kauppa") &&
+                        Peli.syötteenTila == SyötteenTila.DIALOGI &&
+                        (sijX == Pelaaja.sijX + 1 || sijX == Pelaaja.sijX - 1) &&
+                        (Peli.annaObjektiKenttä()[Pelaaja.sijX][Pelaaja.sijY] instanceof KauppaRuutu) &&
+                        ((Dialogit.dialogiNimi.annaTeksti().equals("ASS-Market kassa")) || (Dialogit.dialogiNimi.annaTeksti().equals("Keimo")))
+                    ) return kassaVihkoauki;
+                    else return kassaVihkokiinni;
+                case null:
+                    return virheTekstuuri;
+                default:
+                    return tekstuuri;
+            }
+        }
+        catch (Exception e) {
+            return tekstuuri;
         }
     }
 }

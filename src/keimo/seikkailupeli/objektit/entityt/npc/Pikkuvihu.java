@@ -1,65 +1,16 @@
 package keimo.seikkailupeli.objektit.entityt.npc;
 
-import java.util.ArrayList;
-
 import keimo.keimoengine.grafiikat.*;
 import keimo.seikkailupeli.assets.Assets;
+import keimo.seikkailupeli.assets.KuvaObjekti;
+
+import java.util.ArrayList;
 
 public class Pikkuvihu extends Vihollinen {
 
     private Renderöitävä vakioTekstuuri = Assets.annaTekstuuri("pikkuvihu");
     private Renderöitävä ämpäröityTekstuuri = Assets.annaTekstuuri("pikkuvihu_ämpäröity");
     private Renderöitävä lyötyTekstuuri = Assets.annaTekstuuri("pikkuvihu_lyöty");
-
-    @Override
-    public void kukista(String kukistusTapa) {
-        super.kukista(kukistusTapa);
-        switch (kukistusTapa) {
-            case "Ämpäri", "Vesiämpäri" -> {
-                this.tekstuuri = ämpäröityTekstuuri;
-            }
-            case "Pesäpallomaila" -> {
-                this.tekstuuri = lyötyTekstuuri;
-            }
-        }
-    }
-
-    public String katso() {
-        if (!onkoKukistettu()) {
-            return "Voi ei! Se on ilkeä vihollinen";
-        }
-        else {
-            return "Vihollinen on kukistettu ja nyt täysin harmiton.";
-        }
-    }
-
-    @Override
-    public String annaNimiSijamuodossa(String sijamuoto) {
-        switch (sijamuoto) {
-            case "nominatiivi": return "Pikkuvihu";
-            case "genetiivi": return "Pikkuvihun";
-            case "esiivi": return "Pikkuvihuna";
-            case "partitiivi": return "Pikkuvihua";
-            case "translatiivi": return "Pikkuvihuksi";
-            case "inessiivi": return "Pikkuvihussa";
-            case "elatiivi": return "Pikkuvihusta";
-            case "illatiivi": return "Pikkuvihuun";
-            case "adessiivi": return "Pikkuvihulla";
-            case "ablatiivi": return "Pikkuvihulta";
-            case "allatiivi": return "Pikkuvihulle";
-            default: return "Pikkuvihu";
-        }
-    }
-
-    public void päivitäLisäOminaisuudet() {
-        if (this.lisäOminaisuudet != null) {
-            //this.lisäOminaisuuksia = true;
-            this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("liiketapa="));
-            this.lisäOminaisuudet.add("liiketapa=" + liikeTapa);
-            this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("suunta="));
-            this.lisäOminaisuudet.add("suunta=" + suunta);
-        }
-    }
 
     public Pikkuvihu(int sijX, int sijY, ArrayList<String> ominaisuusLista) {
         super(sijX, sijY, ominaisuusLista);
@@ -77,6 +28,47 @@ public class Pikkuvihu extends Vihollinen {
         super.nimi = "Pikkuvihu";
         super.tehoavatAseet.add("Vesiämpäri");
         super.tehoavatAseet.add("Pesäpallomaila");
+        super.tekstuuriObjekti = new KuvaObjekti(super.tekstuuri);
         super.asetaTiedot();
+    }
+
+    @Override
+    public void kukista(String kukistusTapa) {
+        switch (kukistusTapa) {
+            case "Ämpäri", "Vesiämpäri" -> {
+                super.tekstuuri = ämpäröityTekstuuri;
+            }
+            case "Pesäpallomaila" -> {
+                super.tekstuuri = lyötyTekstuuri;
+            }
+        }
+        super.kukista(kukistusTapa);
+    }
+
+    @Override
+    public String annaNimiSijamuodossa(String sijamuoto) {
+        switch (sijamuoto) {
+            case "nominatiivi":  return "Pikkuvihu";
+            case "genetiivi":    return "Pikkuvihun";
+            case "esiivi":       return "Pikkuvihuna";
+            case "partitiivi":   return "Pikkuvihua";
+            case "translatiivi": return "Pikkuvihuksi";
+            case "inessiivi":    return "Pikkuvihussa";
+            case "elatiivi":     return "Pikkuvihusta";
+            case "illatiivi":    return "Pikkuvihuun";
+            case "adessiivi":    return "Pikkuvihulla";
+            case "ablatiivi":    return "Pikkuvihulta";
+            case "allatiivi":    return "Pikkuvihulle";
+            default:             return "Pikkuvihu";
+        }
+    }
+
+    public void päivitäLisäOminaisuudet() {
+        if (this.lisäOminaisuudet != null) {
+            this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("liiketapa="));
+            this.lisäOminaisuudet.add("liiketapa=" + liikeTapa);
+            this.lisäOminaisuudet.removeIf(ominaisuus -> ominaisuus.startsWith("suunta="));
+            this.lisäOminaisuudet.add("suunta=" + suunta);
+        }
     }
 }

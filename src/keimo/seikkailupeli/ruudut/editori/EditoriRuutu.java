@@ -10,7 +10,8 @@ import keimo.keimoengine.ikkuna.*;
 import keimo.seikkailupeli.Peli;
 import keimo.seikkailupeli.assets.Assets;
 import keimo.seikkailupeli.assets.huone.Huone;
-import keimo.seikkailupeli.gui.hud.HUD;
+import keimo.seikkailupeli.gui.hud.DebugTeksti;
+import keimo.seikkailupeli.kenttä.ErikoisTileMuutokset;
 import keimo.seikkailupeli.kenttä.Tausta;
 import keimo.seikkailupeli.objektit.PeliObjekti;
 import keimo.seikkailupeli.objektit.Suunnallinen.Suunta;
@@ -19,6 +20,7 @@ import keimo.seikkailupeli.objektit.entityt.npc.Boss;
 import keimo.seikkailupeli.objektit.entityt.npc.NPC;
 import keimo.seikkailupeli.objektit.entityt.npc.Vihollinen;
 import keimo.seikkailupeli.objektit.kenttäkohteet.KenttäKohde;
+import keimo.seikkailupeli.objektit.kenttäkohteet.VisuaalinenObjekti;
 import keimo.seikkailupeli.objektit.kenttäkohteet.esine.Esine;
 import keimo.seikkailupeli.objektit.kenttäkohteet.kenttäNPC.NPC_KenttäKohde;
 import keimo.seikkailupeli.objektit.kenttäkohteet.kerättävä.Kerättävä;
@@ -29,13 +31,13 @@ import keimo.seikkailupeli.ruudut.editori.dialogieditori.DialogiEditoriRuutu;
 import keimo.seikkailupeli.ruudut.editori.gui.EditorinValikko;
 import keimo.seikkailupeli.ruudut.editori.gui.HuoneenLuontiIkkuna;
 import keimo.seikkailupeli.ruudut.editori.gui.LatausIkkuna;
-import keimo.seikkailupeli.ruudut.editori.gui.MuokkausIkkuna;
 import keimo.seikkailupeli.ruudut.editori.gui.ObjektiValikkoIkkuna;
 import keimo.seikkailupeli.ruudut.editori.gui.PopupValikko;
 import keimo.seikkailupeli.ruudut.editori.gui.TietoIkkuna;
 import keimo.seikkailupeli.ruudut.editori.gui.TileTooltip;
 import keimo.seikkailupeli.ruudut.editori.gui.yläpalkki.Yläpalkki;
 import keimo.seikkailupeli.ruudut.editori.gui.yläpalkki.Yläpalkki.Välilehdet;
+import keimo.seikkailupeli.ruudut.editori.muokkausikkunat.MuokkausIkkuna;
 import keimo.seikkailupeli.ruudut.editori.tarinaeditori.TarinaEditoriIkkuna;
 import keimo.seikkailupeli.äänet.Musat;
 
@@ -53,16 +55,11 @@ public class EditoriRuutu {
     public static ArrayList<Maasto> tilet = new ArrayList<>();
     public static ArrayList<String> taustakuvat = new ArrayList<>();
     public static AABB[][] boundingBoxes;
-    private static Shader objektiShader;
-    public static Shader objekti3dShader;
-    public static Shader esineShader;
-    private static Shader kiintopisteShader;
-    private static Shader tileShader;
-    private static Shader entityShader;
-    private static Shader valikkoShader;
+    private static Shader vakioShader = Assets.annaShader("vakio");
     public static int tileMäärä, objektiMäärä, entityMäärä;
     public static float rotZ = 0;
     public static boolean debugTiedotNäkyvissä = false;
+    public static boolean tooltipitNäkyvissä = true;
     public static boolean estäVahinkoPainallukset = false;
     private static boolean grafiikatAlustettu = false;
 
@@ -143,13 +140,6 @@ public class EditoriRuutu {
             lataaHuone(0);
             EditorinValikko.suljeValikko();
             tileTooltip = new TileTooltip("X, Y");
-            objektiShader = new Shader("shader");
-            objekti3dShader = new Shader("shader");
-            esineShader = new Shader("shader");
-            kiintopisteShader = new Shader("shader");
-            tileShader = new Shader("shader");
-            entityShader = new Shader("shader");
-            valikkoShader = new Shader("shader");
             Yläpalkki.alustaGrafiikat();
             grafiikatAlustettu = true;
         }
@@ -271,7 +261,7 @@ public class EditoriRuutu {
             }
         }
 
-        DebugTeksti.luoDebugTekstit();
+        DebugTekstiEditori.luoDebugTekstit();
     }
 
     public static void lataaHuone(int huoneenId) {
@@ -325,6 +315,7 @@ public class EditoriRuutu {
 
             laskeNäköetäisyys(ikkuna);
             if (taustaNäkyvissä) renderöiTausta(0, 0, 1, new Matrix4f(), fade);
+            Shader shader = vakioShader;
 
             if (maastoNäkyvissä) {
                 int etäisyys = laskeIsonLaatanNäköetäisyys();
@@ -340,7 +331,7 @@ public class EditoriRuutu {
                                 Tile t = (Tile)m;
                                 if (t != null) {
                                     if (t.annaLeveys() > 1 || t.annaKorkeus() > 1) {
-                                        renderöiIsoLaatta(t, renderX, -renderY, 0, cameraMatrix);
+                                        renderöiIsoLaatta(t, renderX, -renderY, 0, cameraMatrix, shader);
                                         tileMäärä++;
                                     }
                                 }
@@ -360,13 +351,13 @@ public class EditoriRuutu {
                                 Tile t = (Tile)m;
                                 if (t != null) {
                                     if (t.annaLeveys() == 1 && t.annaKorkeus() == 1) {
-                                        renderöiTile(t, renderX, -renderY, 0, cameraMatrix);
+                                        renderöiTile(t, renderX, -renderY, 0, cameraMatrix, shader);
                                         tileMäärä++;
                                     }
                                 }
                             }
                             else if (m == null) {
-                                renderöiTyhjäTile(renderX, -renderY, 0, cameraMatrix);
+                                renderöiTyhjäTile(renderX, -renderY, 0, cameraMatrix, shader);
                             }
                         }
                     }
@@ -377,7 +368,7 @@ public class EditoriRuutu {
                     for (Entity[] ee : ladattuHuone.annaHuoneenNPCSisältö()) {
                         for (Entity e : ee) {
                             if (e != null) {
-                                renderöiEntity(e, (int)e.hitbox.getMinX(), (int)-e.hitbox.getMinY(), 0, cameraMatrix);
+                                renderöiEntity(e, (int)e.hitbox.getMinX(), (int)-e.hitbox.getMinY(), 0, cameraMatrix, shader);
                                 entityMäärä++;
                             }
                         }
@@ -394,8 +385,8 @@ public class EditoriRuutu {
                         if (renderX >= 0 && renderY >= 0 && renderX < maxX && renderY < maxY) {
                             KenttäKohde k = ladattuHuone.annaHuoneenKenttäSisältö()[renderX][renderY];
                             if (k != null) {
-                                if (k.onkoKolmiUlotteinen()) renderöi3dKenttäObjekti(k, renderX, -renderY, 1, cameraMatrix);
-                                else renderöiKenttäObjekti(k, renderX, -renderY, 1, cameraMatrix);
+                                if (k.onkoKolmiUlotteinen()) renderöi3dKenttäObjekti(k, renderX, -renderY, 1, cameraMatrix, shader);
+                                else renderöiKenttäObjekti(k, renderX, -renderY, 1, cameraMatrix, shader);
                                 objektiMäärä++;
                             }
                         }
@@ -424,8 +415,8 @@ public class EditoriRuutu {
                     }
                 }
             }
-            renderöiGUI(hoverX, hoverY, cameraMatrix, kameranSijX, kameranSijY, valikkoShader, ikkuna);
-            DebugTeksti.renderöiDebugTeksti(ikkuna);
+            renderöiGUI(hoverX, hoverY, cameraMatrix, kameranSijX, kameranSijY, shader, ikkuna);
+            DebugTekstiEditori.renderöiDebugTeksti(ikkuna);
         }
         catch (IndexOutOfBoundsException aioobe) {
             System.out.println("koko muuttui");
@@ -454,7 +445,7 @@ public class EditoriRuutu {
 		}
 	}
 
-    protected static void renderöiTile(Tile tile, int x, int y, int z, Matrix4f cameraMatrix) {
+    protected static void renderöiTile(Tile tile, int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
 		if (Assets.annaTileTekstuurit().containsKey(tile.annaTekstuurinNimi())) Assets.annaTileTekstuurit().get(tile.annaTekstuurinNimi()).bind(0);
 		else virheTekstuuri.bind(0);
 
@@ -462,16 +453,16 @@ public class EditoriRuutu {
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(tilenSijainti);
         
-        tileShader.bind();
-		tileShader.asetaSampler(0);
-		tileShader.asetaSijainti(resultMatrix);
-        tileShader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
+        shader.bind();
+		shader.asetaSampler(0);
+		shader.asetaSijainti(resultMatrix);
+        shader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
 		
 		Model model = Assets.getModel(tile.annaKääntöAsteet(), tile.annaXPeilaus(), tile.annaYPeilaus());
 		model.render();
 	}
 
-    protected static void renderöiIsoLaatta(Tile tile, int x, int y, int z, Matrix4f cameraMatrix) {
+    protected static void renderöiIsoLaatta(Tile tile, int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
         if (Assets.annaTileTekstuurit().containsKey(tile.annaTekstuurinNimi())) Assets.annaTileTekstuurit().get(tile.annaTekstuurinNimi()).bind(0);
 		else virheTekstuuri.bind(0);
 
@@ -482,32 +473,32 @@ public class EditoriRuutu {
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(tilenSijainti);
         
-        tileShader.bind();
-		tileShader.asetaSampler(0);
-		tileShader.asetaSijainti(resultMatrix);
-        tileShader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
+        shader.bind();
+		shader.asetaSampler(0);
+		shader.asetaSijainti(resultMatrix);
+        shader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
 		
 		Model model = Assets.getModel(tile.annaKääntöAsteet(), tile.annaXPeilaus(), tile.annaYPeilaus());
 		model.render();
 	}
 
-    protected static void renderöiTyhjäTile(int x, int y, int z, Matrix4f cameraMatrix) {
+    protected static void renderöiTyhjäTile(int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
         tyhjäTileTekstuuri.bind(0);
 
 		Matrix4f tilenSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(tilenSijainti);
         
-        tileShader.bind();
-		tileShader.asetaSampler(0);
-		tileShader.asetaSijainti(resultMatrix);
-        tileShader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
+        shader.bind();
+		shader.asetaSampler(0);
+		shader.asetaSijainti(resultMatrix);
+        shader.setUniform("subcolor", new Vector4f(fade, fade, fade, 0f));
 		
 		Model model = Assets.getModel();
 		model.render();
 	}
 
-    protected static void renderöiEntity(Entity entity, int x, int y, int z, Matrix4f cameraMatrix) {
+    protected static void renderöiEntity(Entity entity, int x, int y, int z, Matrix4f cameraMatrix, Shader shader) {
 		if (entity.annaTekstuuri() != null) entity.annaTekstuuri().bind(0);
 		else virheTekstuuri.bind(0);
 
@@ -523,11 +514,11 @@ public class EditoriRuutu {
             else hurtEfekti = 0f;
         }
 
-        entityShader.bind();
-		entityShader.asetaSampler(0);
-		entityShader.asetaSijainti(resultMatrix);
-        entityShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, fade));
-        entityShader.setUniform("addcolor", new Vector4f(hurtEfekti, hurtEfekti, hurtEfekti, 0));
+        shader.bind();
+		shader.asetaSampler(0);
+		shader.asetaSijainti(resultMatrix);
+        shader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, fade));
+        shader.setUniform("addcolor", new Vector4f(hurtEfekti, hurtEfekti, hurtEfekti, 0));
 		
 		Model model;
 		if (entity instanceof Boss) model = Assets.getModel(entity.suuntaVasenOikea);
@@ -539,40 +530,40 @@ public class EditoriRuutu {
             if (npc.maxHp > 0) {
                 resultMatrix.translate(0, -1f, 0);
                 resultMatrix.scale(1, 0.0625f, 1);
-                entityShader.asetaSijainti(resultMatrix);
+                shader.asetaSijainti(resultMatrix);
                 entityHpPalkkiPunainenTekstuuri.bind(0);
                 Assets.getModel().render();
 
                 float offsetX = (float)npc.hp/(float)npc.maxHp;
                 resultMatrix.scale(offsetX, 1, 1);
                 resultMatrix.translate(-(1f - offsetX)*2, 0, 0);
-                entityShader.asetaSijainti(resultMatrix);
+                shader.asetaSijainti(resultMatrix);
                 entityHpPalkkiVihreäTekstuuri.bind(0);
                 Assets.getModel().render();
             }
         }
 	}
 
-	protected static void renderöiKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix) {
+	protected static void renderöiKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
 		if (objekti.onkoKolmiUlotteinen()) {
-            renderöi3dKenttäObjekti(objekti, x, y, z, cameraMatrix);
+            renderöi3dKenttäObjekti(objekti, x, y, z, cameraMatrix, shader);
         }
         else {
             if (objekti instanceof Esine || objekti instanceof Kerättävä) {
-                renderöiEsinePyörivä(objekti, x, y, z, cameraMatrix);
+                renderöiEsinePyörivä(objekti, x, y, z, cameraMatrix, shader);
             }
             else if (objekti instanceof Kiintopiste || objekti instanceof NPC_KenttäKohde) {
-                renderöiKiintopisteKiiluva(objekti, x, y, 0, cameraMatrix);
+                renderöiKiintopisteKiiluva(objekti, x, y, 0, cameraMatrix, shader);
             }
             else {
-                renderöiKenttäkohdeStaattinen(objekti, x, y, 0, cameraMatrix);
+                renderöiKenttäkohdeStaattinen(objekti, x, y, 0, cameraMatrix, shader);
             }
             Model model = Assets.getModel(objekti.annaKääntöAsteet(), objekti.annaXPeilaus(), objekti.annaYPeilaus());
 		    model.render();
         }
 	}
 
-    protected static void renderöiEsinePyörivä(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix) {
+    protected static void renderöiEsinePyörivä(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
         if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
         else virheTekstuuri.bind(0);
         
@@ -581,18 +572,18 @@ public class EditoriRuutu {
         resultMatrix.mul(objektinSijainti);
 
         objekti.liikeY += objekti.annaLiikeNopeus();
-        objekti.transform.getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
-        objekti.transform.getPosition().set(0, -2f - (float)(4*Math.sin(Math.toRadians(objekti.annaLiikeY()))), 0);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        objekti.annaTransform().getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
+        objekti.annaTransform().getPosition().set(0, -2f - (float)(4*Math.sin(Math.toRadians(objekti.annaLiikeY()))), 0);
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
-        esineShader.bind();
-        esineShader.asetaSijainti(resultMatrix);
-        esineShader.asetaSampler(0);
-        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) esineShader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
-        else esineShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
+        shader.bind();
+        shader.asetaSijainti(resultMatrix);
+        shader.asetaSampler(0);
+        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) shader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
+        else shader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
     }
 
-    protected static void renderöiKiintopisteKiiluva(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix) {
+    protected static void renderöiKiintopisteKiiluva(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
         if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
         else virheTekstuuri.bind(0);
         
@@ -600,42 +591,48 @@ public class EditoriRuutu {
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
-        kiintopisteShader.bind();
-        kiintopisteShader.asetaSijainti(resultMatrix);
-        kiintopisteShader.asetaSampler(0);
-        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) kiintopisteShader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
-        else kiintopisteShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
+        shader.bind();
+        shader.asetaSijainti(resultMatrix);
+        shader.asetaSampler(0);
+        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) shader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
+        else shader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
     }
 
-    protected static void renderöiKenttäkohdeStaattinen(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix) {
-        if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
-        //else if (objekti instanceof VisuaalinenObjekti) ErikoisTileMuutokset.annaSpesiaaliTekstuuri(objekti.annaTekstuuri(), objekti.annaKuvanTiedostoNimi()).bind(0);
+    protected static void renderöiKenttäkohdeStaattinen(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
+        if (objekti instanceof VisuaalinenObjekti) {
+            VisuaalinenObjekti vo = (VisuaalinenObjekti)objekti;
+            if (Assets.annaKoristeEsineTekstuurit().containsKey(vo.annaTekstuurinNimi())) {
+                Renderöitävä tekstuuri = Assets.annaKoristeEsineTekstuuri(vo.annaTekstuurinNimi());
+                ErikoisTileMuutokset.annaSpesiaaliTekstuuri(tekstuuri, vo.annaKuvanTiedostoNimi(), (int)x, (int)y).bind(0);
+            }
+        }
+        else if (objekti.annaTekstuuri() != null) objekti.annaTekstuuri().bind(0);
         else virheTekstuuri.bind(0);
         
         Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
-        objektiShader.bind();
-        objektiShader.asetaSijainti(resultMatrix);
-        objektiShader.asetaSampler(0);
-        objektiShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, fade));
+        shader.bind();
+        shader.asetaSijainti(resultMatrix);
+        shader.asetaSampler(0);
+        shader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, fade));
     }
 
-    protected static void renderöi3dKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix) {
+    protected static void renderöi3dKenttäObjekti(KenttäKohde objekti, float x, float y, float z, Matrix4f cameraMatrix, Shader shader) {
         Matrix4f objektinSijainti = new Matrix4f().translate(new Vector3f(x * 2, y * 2, z));
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
         objekti.liikeY += objekti.annaLiikeNopeus();
-        objekti.transform.getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
-        resultMatrix.mul(objekti.transform.getTransformation());
+        objekti.annaTransform().getRotation().rotateAxis((float)Math.toRadians(objekti.annaPyörimisNopeus()), 0, 1, 0);
+        resultMatrix.mul(objekti.annaTransform().getTransformation());
 
-        objekti3dShader.bind();
-		objekti3dShader.asetaSijainti(resultMatrix);
-        objekti3dShader.asetaSampler(0);
-        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) objekti3dShader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
-        else objekti3dShader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
+        shader.bind();
+		shader.asetaSijainti(resultMatrix);
+        shader.asetaSampler(0);
+        if (valittuEsine instanceof KenttäKohde && tileX == (int)x && tileY == (int)-y) shader.setUniform("subcolor", new Vector4f(0.5f, 0.5f, 0.5f, 0f));
+        else shader.setUniform("subcolor", new Vector4f(0f, 0f, 0f, 0f));
         Assets.getModel3D(objekti.anna3dMallinTunniste()).draw();
     }
 
@@ -979,6 +976,7 @@ public class EditoriRuutu {
 
     public static void avaaObjektiValikko(boolean avaus) {
         objektiValikkoAuki = avaus;
+        ObjektiValikkoIkkuna.tila = ObjektiValikkoIkkuna.Tilat.VAKIO;
     }
 
     public static void avaaTietoIkkuna(boolean avaus) {
@@ -993,7 +991,7 @@ public class EditoriRuutu {
         huoneenLuontiIkkunaAuki = avaus;
     }
 
-    public static void päivitäFokus(int x, int y) {
+    public static void päivitäFokus(int x, int y, Ikkuna ikkuna) {
         hoverX = x;
         hoverY = y;
         if (objektiValikkoAuki) {
@@ -1020,7 +1018,7 @@ public class EditoriRuutu {
         else if (Peli.syötteenTila == Peli.SyötteenTila.TOIMINTO) {
             aktiivinenKomponentti = EditorinTilat.VALIKKO;
         }
-        else if (y < 150) {
+        else if (y < ikkuna.getHeight()*0.15f) {
             aktiivinenKomponentti = EditorinTilat.YLÄPALKKI;
         }
         else {
@@ -1037,7 +1035,7 @@ public class EditoriRuutu {
         }
     }
 
-    private static void päivitäHoverTile(float hiiriX, float hiiriY, Matrix4f cameraMatrix, int kameranSijX, int kameranSijY, Ikkuna window) {
+    private static void päivitäHoverTile(float hiiriX, float hiiriY, Matrix4f cameraMatrix, int kameranSijX, int kameranSijY, Ikkuna window, Shader shader) {
         int sijX = Math.round((window.getWidth()/2-hiiriX) / (-64f/zoom) - kameranSijX/2f);
         int sijY = Math.round((window.getHeight()/2-hiiriY) / (64f/zoom) - kameranSijY/2f);
         tileX = sijX;
@@ -1046,10 +1044,10 @@ public class EditoriRuutu {
         Matrix4f resultMatrix = new Matrix4f(cameraMatrix);
         resultMatrix.mul(objektinSijainti);
 
-        valikkoShader.bind();
-		valikkoShader.asetaSijainti(resultMatrix);
-        valikkoShader.asetaSampler(0);
-        valikkoShader.setUniform("subcolor", new Vector4f(1, 1, 1, 0.5f));
+        shader.bind();
+		shader.asetaSijainti(resultMatrix);
+        shader.asetaSampler(0);
+        shader.setUniform("subcolor", new Vector4f(1, 1, 1, 0.5f));
         hoverTileTekstuuri.bind(0);
         Assets.getModel().render();
     }
@@ -1067,7 +1065,7 @@ public class EditoriRuutu {
     private static void renderöiGUI(float x, float y, Matrix4f cameraMatrix, int kameranSijX, int kameranSijY, Shader shader, Ikkuna window) {
         switch (aktiivinenKomponentti) {
             case MAAILMA -> {
-                päivitäHoverTile(x, y, cameraMatrix, kameranSijX, kameranSijY, window);
+                päivitäHoverTile(x, y, cameraMatrix, kameranSijX, kameranSijY, window, shader);
                 if (näytäTileTooltip) päivitäTileTooltip(shader, window);
             }
             case YLÄPALKKI -> {
@@ -1104,7 +1102,7 @@ public class EditoriRuutu {
         Yläpalkki.renderöi(shader, window);
     }
 
-    public class DebugTeksti {
+    public class DebugTekstiEditori {
 
         static Teksti[] debugInfoTekstit = new Teksti[10];
         static Teksti lisäMoodiTeksti = new Teksti("moodi", Väri.orange, 1200, 48);
@@ -1122,23 +1120,23 @@ public class EditoriRuutu {
                 try {
                     int sijx = (int)(window.getWidth()/64);
                     debugInfoTekstit[0].päivitäTeksti("Hiiri x: " + hoverX);
-                    HUD.renderöiTeksti(debugInfoTekstit[0], sijx, 200, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[0], sijx, 200, window);
                     debugInfoTekstit[1].päivitäTeksti("Hiiri y: " + hoverY);
-                    HUD.renderöiTeksti(debugInfoTekstit[1], sijx, 220, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[1], sijx, 220, window);
                     debugInfoTekstit[2].päivitäTeksti("Kamera x: " + -kameranSijX);
-                    HUD.renderöiTeksti(debugInfoTekstit[2], sijx, 240, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[2], sijx, 240, window);
                     debugInfoTekstit[3].päivitäTeksti("Kamera y: " + -kameranSijY);
-                    HUD.renderöiTeksti(debugInfoTekstit[3], sijx, 260, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[3], sijx, 260, window);
                     debugInfoTekstit[4].päivitäTeksti("Tile x: " + tileX);
-                    HUD.renderöiTeksti(debugInfoTekstit[4], sijx, 280, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[4], sijx, 280, window);
                     debugInfoTekstit[5].päivitäTeksti("Tile y: " + tileY);
-                    HUD.renderöiTeksti(debugInfoTekstit[5], sijx, 300, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[5], sijx, 300, window);
                     debugInfoTekstit[6].päivitäTeksti("Zoom +/-: " + kaksiDesimaalia.format(zoom));
-                    HUD.renderöiTeksti(debugInfoTekstit[6], sijx, 320, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[6], sijx, 320, window);
                     debugInfoTekstit[7].päivitäTeksti("Fokus: " + aktiivinenKomponentti);
-                    HUD.renderöiTeksti(debugInfoTekstit[7], sijx, 340, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[7], sijx, 340, window);
                     debugInfoTekstit[8].päivitäTeksti("(F3: Piilota)");
-                    HUD.renderöiTeksti(debugInfoTekstit[8], sijx, 360, window);
+                    DebugTeksti.renderöiTeksti(debugInfoTekstit[8], sijx, 360, window);
                     
                 }
                 catch (NullPointerException npe) {
